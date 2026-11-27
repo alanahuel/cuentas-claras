@@ -38,7 +38,7 @@ test("desktop and mobile screenshots, private registry and offline draft", async
     ),
   ).toBeTruthy();
   await page
-    .getByRole("link", { name: "Resumen fiscal", exact: true })
+    .getByRole("link", { name: "Impuestos", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "IVA · Modelo 303" }),
@@ -93,7 +93,7 @@ test("desktop and mobile screenshots, private registry and offline draft", async
     page.getByText("1 borrador guardado en este dispositivo."),
   ).toHaveCount(0);
   await page
-    .getByRole("link", { name: "Facturas y gastos", exact: true })
+    .getByRole("link", { name: "Facturas", exact: true })
     .click();
   await expect(
     page.getByText("Borrador sin conexión", { exact: true }),

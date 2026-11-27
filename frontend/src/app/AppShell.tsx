@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { Check, Plus, ShieldCheck } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/app/primitives";
 import { PeriodPicker } from "@/components/app/PeriodPicker";
@@ -32,62 +32,49 @@ export default function AppShell({ onLogout }: { onLogout: () => Promise<void> }
   const tabs = screens.filter((s) => s.nav);
 
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-background">
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">
         Saltar al contenido
       </a>
 
-      {/* Desktop sidebar */}
-      <div className="hidden border-r border-sidebar-border bg-sidebar lg:block">
-      <aside className="sticky top-0 flex h-dvh flex-col gap-7 px-4 py-6">
-        <Brand />
-        {screen.canAdd && (
-          <Button className="w-full" onClick={() => openEditor({})}>
-            <Plus data-icon="inline-start" aria-hidden="true" /> Añadir documento
-          </Button>
-        )}
-        <nav aria-label="Navegación principal" className="flex flex-col gap-1">
-          {tabs.filter((s) => !s.nav!.mobileOnly).map((s) => {
-            const Icon = s.nav!.icon;
-            const current = isCurrent(s, screen);
-            return (
-              <NavLink
-                key={s.path}
-                to={s.path}
-                end
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground/80 no-underline transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                  current && "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground",
-                )}
-              >
-                <Icon className="size-4.5" aria-hidden="true" />
-                {s.nav!.label}
-                {s.path === paths.invoices && pending > 0 && (
-                  <>
-                    <span aria-hidden="true" className="ml-auto grid min-w-5 place-items-center rounded-full bg-expense px-1.5 text-[0.7rem] font-semibold leading-5 text-white">{pending}</span>
-                    <span className="sr-only">, {pending} por revisar</span>
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
-        <p className="mt-auto flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-          Tus documentos son privados y solo los ve tu cuenta.
-        </p>
-      </aside>
-      </div>
-
       <div className="flex min-w-0 flex-col">
+        {/* One top bar for every width; from lg it also carries the sections (no sidebar). */}
         <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur">
           <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2 px-4 sm:h-16 sm:px-6">
-            <div className="lg:hidden">
-              <Brand compact />
-            </div>
+            <Brand />
+            <nav aria-label="Navegación principal" className="ml-8 hidden h-full items-stretch gap-1 lg:flex">
+              {tabs.filter((s) => !s.nav!.mobileOnly).map((s) => {
+                const current = isCurrent(s, screen);
+                return (
+                  <NavLink
+                    key={s.path}
+                    to={s.path}
+                    end
+                    aria-current={current ? "page" : undefined}
+                    aria-describedby={s.path === paths.invoices && pending > 0 ? "pending-count" : undefined}
+                    className={cn(
+                      "relative flex items-center gap-1.5 whitespace-nowrap px-3 text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-foreground",
+                      "after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors",
+                      current && "text-foreground after:bg-primary",
+                    )}
+                  >
+                    {s.nav!.label}
+                    {s.path === paths.invoices && pending > 0 && (
+                      <>
+                        <span aria-hidden="true" className="grid min-w-4.5 place-items-center rounded-full bg-expense/12 px-1.5 text-[0.7rem] font-semibold leading-4.5 text-expense">{pending}</span>
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </nav>
             <div className="ml-auto flex items-center gap-1.5">
               {screen.periodic && <PeriodPicker period={period} onChange={setPeriod} />}
+              {screen.canAdd && (
+                <Button size="sm" className="hidden lg:inline-flex" onClick={() => openEditor({})}>
+                  <Plus data-icon="inline-start" aria-hidden="true" /> Añadir documento
+                </Button>
+              )}
               <AccountMenu user={user} onLogout={logout} />
             </div>
           </div>
@@ -144,13 +131,13 @@ export default function AppShell({ onLogout }: { onLogout: () => Promise<void> }
                 to={item.path}
                 end
                 aria-current={current ? "page" : undefined}
-                aria-label={item.nav!.label}
+                aria-describedby={item.path === paths.invoices && pending > 0 ? "pending-count" : undefined}
                 className={cn("relative flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium text-muted-foreground no-underline", current && "text-primary")}
               >
                 <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", current && "bg-accent")}>
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <span aria-hidden="true">{item.nav!.short}</span>
+                {item.nav!.label}
                 {item.path === paths.invoices && pending > 0 && (
                   <span aria-hidden="true" className="absolute right-[calc(50%-1.5rem)] top-1.5 grid min-w-4.5 place-items-center rounded-full bg-expense px-1 text-[0.65rem] font-semibold leading-4.5 text-white">{pending}</span>
                 )}
@@ -160,6 +147,7 @@ export default function AppShell({ onLogout }: { onLogout: () => Promise<void> }
         </div>
       </nav>
 
+      {pending > 0 && <span id="pending-count" hidden>{pending === 1 ? "1 documento por revisar" : `${pending} documentos por revisar`}</span>}
       {notice && (
         <div role="status" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex max-w-md items-center gap-2.5 rounded-xl bg-foreground px-4 py-3 text-sm text-background shadow-lg lg:bottom-6">
           <Check className="size-4.5 shrink-0" aria-hidden="true" />
@@ -186,14 +174,11 @@ export default function AppShell({ onLogout }: { onLogout: () => Promise<void> }
   );
 }
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand() {
   return (
-    <NavLink to={paths.home} className="flex items-center gap-2.5 text-foreground no-underline" aria-label="Cuentas, ir al inicio">
-      <img src="/icon.svg" alt="" className={compact ? "size-8" : "size-9"} />
-      <span className="leading-none">
-        <span className={cn("block font-semibold tracking-tight", compact ? "text-lg" : "text-xl")}>Cuentas</span>
-        {!compact && <span className="mt-1 block text-[0.7rem] text-muted-foreground">facturas y gastos</span>}
-      </span>
+    <NavLink to={paths.home} className="flex shrink-0 items-center gap-2 text-foreground no-underline" aria-label="Cuentas, ir al inicio">
+      <img src="/icon.svg" alt="" className="size-8" />
+      <span className="text-lg font-semibold tracking-tight">Cuentas</span>
     </NavLink>
   );
 }

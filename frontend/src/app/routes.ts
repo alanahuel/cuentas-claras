@@ -10,19 +10,19 @@ export interface ScreenInfo {
   /** Primary action to add a document from this screen. */
   canAdd: boolean;
   /** `mobileOnly` entries live in the bottom bar; on desktop the account menu covers them. */
-  nav?: { label: string; short: string; icon: LucideIcon; mobileOnly?: boolean };
+  nav?: { label: string; icon: LucideIcon; mobileOnly?: boolean };
 }
 
 export const screens: ScreenInfo[] = [
   {
     path: "/", title: "Tu trimestre, en orden.", periodic: true, canAdd: true,
     subtitle: ({ year, quarter }) => `Lo importante de tu actividad · ${year} / T${quarter}`,
-    nav: { label: "Vista general", short: "Inicio", icon: LayoutDashboard },
+    nav: { label: "Inicio", icon: LayoutDashboard },
   },
   {
     path: "/facturas", title: "Facturas y gastos", periodic: true, canAdd: true,
     subtitle: () => "Cada documento, revisado y en su sitio.",
-    nav: { label: "Facturas y gastos", short: "Facturas", icon: Files },
+    nav: { label: "Facturas", icon: Files },
   },
   {
     path: "/facturas/pendientes", title: "Documentos pendientes", periodic: false, canAdd: true,
@@ -31,12 +31,12 @@ export const screens: ScreenInfo[] = [
   {
     path: "/impuestos", title: "Resumen fiscal", periodic: true, canAdd: true,
     subtitle: () => "Estimaciones con el detalle de los registros revisados.",
-    nav: { label: "Resumen fiscal", short: "Impuestos", icon: ChartNoAxesCombined },
+    nav: { label: "Impuestos", icon: ChartNoAxesCombined },
   },
   {
     path: "/cuenta", title: "Editar perfil", periodic: false, canAdd: false,
     subtitle: () => "Tu perfil fiscal, la contraseña y el borrado de la cuenta.",
-    nav: { label: "Cuenta", short: "Cuenta", icon: UserRound, mobileOnly: true },
+    nav: { label: "Cuenta", icon: UserRound, mobileOnly: true },
   },
   {
     path: "/cuenta/informacion", title: "Información de tu cuenta", periodic: false, canAdd: false,

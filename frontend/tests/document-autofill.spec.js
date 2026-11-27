@@ -46,7 +46,7 @@ test('automatic AI autofill, classification, cached reopening and delete unregis
   }
   page.on('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Cerrar revisión',exact:true}).click();
-  await page.getByRole('link',{name:'Facturas y gastos',exact:true}).click();
+  await page.getByRole('link',{name:'Facturas',exact:true}).click();
   await page.getByRole('button',{name:'autofill-invoice.pdf',exact:true}).click();
   await expect(page.getByLabel('Número de factura',{exact:true})).toHaveValue('IA-123');
   expect(prepareCalls).toBe(1);

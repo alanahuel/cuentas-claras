@@ -4,7 +4,7 @@ The interface is being rebuilt mobile first with **Tailwind CSS v4** and **shadc
 
 ## Principles
 
-- **Mobile first.** Base classes describe the phone; `sm:` (640px) and `lg:` (1024px) add the larger layouts. The phone gets a compact top bar and a bottom tab bar with the primary action (*Añadir documento*) in the middle; from `lg` a sidebar replaces the tabs.
+- **Mobile first.** Base classes describe the phone; `sm:` (640px) and `lg:` (1024px) add the larger layouts. The phone gets a compact top bar and a bottom tab bar with the primary action (*Añadir documento*) in the middle. From `lg` there is no sidebar: with three sections, they move into the same top bar as quiet text links with a thin underline for the current one, next to the period, *Añadir documento* and the account menu. Section names are short (Inicio, Facturas, Impuestos) so the visible text is the accessible name everywhere; the pending count is a description (`aria-describedby`), not part of the name.
 - **Touch targets of at least 44px** on phones (`h-11`), 40px from `sm`. Form fields use 16px text so iOS does not zoom on focus.
 - **The answer first.** Each screen starts with what the person needs to decide. On the overview: how much to set aside this quarter, then what is pending, then the figures.
 - **Amounts** always use `tabular` figures and come from `lib/format.ts` (`money`, `cents`, `percentage`). Money inputs are text with `inputMode="decimal"` (`MoneyInput`) and accept a comma or a dot.

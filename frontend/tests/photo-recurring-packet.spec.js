@@ -24,7 +24,7 @@ test('photo OCR, recurring expense, clients and printable quarter',async({page})
  await page.getByLabel('Número de factura',{exact:true}).fill('segunda');await page.getByRole('button',{name:'Guardar borrador',exact:true}).click();await expect(page.getByRole('dialog')).not.toBeVisible();
  await page.getByRole('button',{name:'Añadir documento',exact:true}).click();await page.getByLabel('Ingreso',{exact:true}).check();await page.getByLabel('Cliente',{exact:true}).fill('Cliente habitual');await page.getByLabel('NIF del tercero',{exact:true}).fill('12345678Z');await page.locator('.recurring-tools summary').click();await page.getByLabel('Nombre para guardar',{exact:true}).fill('Cliente habitual');await page.getByRole('button',{name:'Guardar cliente',exact:true}).click();await expect(page.getByText('Cliente guardado para próximos ingresos.',{exact:true})).toBeVisible();await page.getByLabel('Cliente',{exact:true}).fill('');await page.getByRole('combobox',{name:'Rellenar desde un cliente',exact:true}).selectOption('');await page.getByRole('combobox',{name:'Rellenar desde un cliente',exact:true}).selectOption({label:'Cliente habitual'});await expect(page.getByLabel('Cliente',{exact:true})).toHaveValue('Cliente habitual');
  page.on('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Cerrar revisión',exact:true}).click();
- await page.getByRole('link',{name:'Facturas y gastos',exact:true}).click();
+ await page.getByRole('link',{name:'Facturas',exact:true}).click();
  await setPeriod(page, { year: 2026, quarter: 3 });
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  await page.screenshot({path:'../.impeccable/review/packet-mobile.png',fullPage:true});

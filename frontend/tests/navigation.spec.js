@@ -7,9 +7,9 @@ test('screens have their own address: reload, deep link and back button stay in 
   expect(r.status()).toBe(201);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Tu trimestre, en orden.' })).toBeVisible();
-  await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
+  await page.getByRole('link', { name: 'Facturas', exact: true }).click();
   await expect(page).toHaveURL(/\/facturas$/);
-  await page.getByRole('link', { name: 'Resumen fiscal', exact: true }).click();
+  await page.getByRole('link', { name: 'Impuestos', exact: true }).click();
   await expect(page).toHaveURL(/\/impuestos$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/facturas$/);

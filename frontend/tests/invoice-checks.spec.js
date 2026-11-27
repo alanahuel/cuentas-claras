@@ -26,7 +26,7 @@ test('switch regime with records and check originals across quarters', async ({ 
   await page.getByRole('combobox', { name: 'Régimen de IRPF', exact: true }).selectOption('direct_simplified');
   await page.getByRole('button', { name: 'Guardar perfil', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Perfil actualizado');
-  await page.getByRole('link', { name: 'Vista general', exact: true }).click();
+  await page.getByRole('link', { name: 'Inicio', exact: true }).click();
   await expect(page.getByTestId('reserve-amount')).toContainText('320,00');
   const called = [], cached = {};
   await page.route('**/api/invoice-checks', route => route.fulfill({ json: Object.values(cached) }));
@@ -36,7 +36,7 @@ test('switch regime with records and check originals across quarters', async ({ 
     cached[id] = item.document_id ? { invoice_id: id, version: 1, checked_at: 1790899200, status: 'differences', period_change: { recorded: 'T4 2026', detected: 'T3 2026' }, differences: [{ field: 'date', label: 'Fecha de emisión', recorded: '2026-10-01', detected: '2026-09-30' }], missing: ['Retención'], warnings: [] } : { invoice_id: id, version: 1, status: 'no_document' };
     await route.fulfill({ json: cached[id] });
   });
-  await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
+  await page.getByRole('link', { name: 'Facturas', exact: true }).click();
   await page.getByRole('button', { name: 'Comprobar todas las facturas', exact: true }).click();
   await expect(page.locator('.invoice-checks [role=status]')).toContainText('3 de 3');
   await expect(page.locator('.check-results')).not.toBeVisible();
@@ -55,8 +55,8 @@ test('switch regime with records and check originals across quarters', async ({ 
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByLabel('Fecha', { exact: true })).toHaveValue('2026-10-01');
   await page.getByRole('button', { name: 'Cerrar revisión', exact: true }).click();
-  await page.getByRole('link', { name: 'Vista general', exact: true }).click();
-  await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
+  await page.getByRole('link', { name: 'Inicio', exact: true }).click();
+  await page.getByRole('link', { name: 'Facturas', exact: true }).click();
   await page.locator('.check-details > summary').click();
   await expect(page.locator('.check-period')).toBeVisible();
   await page.route('**/api/invoices/*/check*', route => route.fulfill({ status: 429, json: { detail: 'Límite de comprobaciones. Continúa más tarde.' } }));

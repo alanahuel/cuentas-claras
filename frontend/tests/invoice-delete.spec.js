@@ -11,7 +11,7 @@ test('delete confirmed income and expense with confirmation and updated totals',
     expect(response.ok()).toBeTruthy();
   }
   await page.goto('/');await setPeriod(page, { year: 2026, quarter: 3 });
-  await page.getByRole('link',{name:'Facturas y gastos',exact:true}).click();
+  await page.getByRole('link',{name:'Facturas',exact:true}).click();
   for (const [kind,label,width] of [['income','Eliminar factura',1440],['expense','Eliminar gasto',390]]) {
     await page.setViewportSize({width,height:900});
     await page.getByRole('button',{name:`Example ${kind}`,exact:true}).click();
