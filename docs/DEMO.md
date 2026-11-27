@@ -1,6 +1,6 @@
 # Synthetic demo walkthrough
 
-Run `python3 scripts/demo.py` from the repository root. Requires Python 3.12+, uv and Node.js 22+. The command installs locked dependencies, type-checks and builds the frontend, creates a temporary database and starts the app on **http://localhost:8030**.
+Run `python3 scripts/demo.py` from the repository root. Requires Python 3.12+, uv and Node.js 22+ and pnpm. The command installs locked dependencies, type-checks and builds the frontend, creates a temporary database and starts the app on **http://localhost:8030**.
 
 - Email: `demo@example.test`
 - Password: `synthetic-demo-only`
@@ -16,4 +16,4 @@ The demo binds to loopback, disables external AI even if your shell has API cred
 4. **Review:** check the original and amounts, tick the review checkbox, then confirm. The checked state is cleared whenever the form changes.
 5. **Hand-off / Facturas y gastos:** export CSV or generate the PDF/ZIP folder for the accountant. This prepares documents; it does not submit a tax return.
 
-The UI is Spanish. The product serves an individual organizing documents for their accountant; the experimental agency/team screens are not presented as a finished product for accountants. This is a local, disposable demo, not a publicly hosted service.
+The UI is Spanish. The product serves an individual organizing documents for their accountant. This is a local, disposable demo, not a publicly hosted service.

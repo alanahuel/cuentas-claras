@@ -1,6 +1,6 @@
 # Alcance
 
-Cuentas Claras registra ingresos, gastos y documentos existentes, permite revisión y exportación, y muestra estimaciones a partir de registros revisados. Incluye originales privados y borradores sin conexión. La versión destinada a gestorías es una intención futura del autor; el código de colaboración presente se considera exploratorio y no una entrega terminada.
+Cuentas Claras registra ingresos, gastos y documentos existentes, permite revisión y exportación, y muestra estimaciones a partir de registros revisados. Incluye originales privados y borradores sin conexión. Cada cuenta pertenece a una sola persona; no incluye espacios de gestoría ni trabajo delegado.
 
 No constituye asesoramiento fiscal, presentación de modelos ni software certificado de emisión de facturas. Los cálculos tienen supuestos y límites descritos en la [referencia funcional](FUNCIONALIDAD.md); deben revisarse antes de cualquier uso real.
 

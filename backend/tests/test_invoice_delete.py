@@ -1,5 +1,5 @@
 import pytest
-from test_app import env, client, invoice
+from test_app import env, client  # noqa: F401
 from test_invoice_checks import setup_check
 
 
@@ -23,15 +23,3 @@ def test_delete_confirmed_recalculates_and_preserves_original(env, monkeypatch, 
     with env.db() as con:
         assert con.execute("SELECT 1 FROM audit WHERE action='invoice.delete' AND entity=?", (item['id'],)).fetchone()
 
-
-def test_delete_confirmed_requires_agency_authority(env):
-    c = client(env)
-    item = c.post('/api/invoices', json=invoice()).json()
-    with env.db() as con:
-        con.execute("INSERT INTO agencies(user_id,name,enabled) VALUES('bob','Agency',1)")
-        con.execute("INSERT INTO client_access(manager_id,client_id,managed,archived) VALUES('bob','alice',0,0)")
-    route = f'/api/invoices/{item["id"]}?version=1'
-    assert c.delete(route).status_code == 403
-    manager = client(env, 'bob')
-    manager.headers['X-Workspace-Id'] = 'alice'
-    assert manager.delete(route).status_code == 200

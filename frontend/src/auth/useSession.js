@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { api, setSessionToken } from "../lib/api";
 import { clearDrafts } from "../offline";
 
-/** Owns session restoration, authentication, expiry and logout; App owns workspace data. */
+/** Owns session restoration, authentication, expiry and logout; App owns the account data. */
 export function useSession({ onAuthenticated, onEnded }) {
   const [user, setUser] = useState(null);
-  const [actor, setActor] = useState(null);
   const [loading, setLoading] = useState(true);
   const callbacks = useRef({ onAuthenticated, onEnded });
   callbacks.current = { onAuthenticated, onEnded };
@@ -13,14 +12,12 @@ export function useSession({ onAuthenticated, onEnded }) {
   const signIn = (account) => {
     ++generation.current;
     setSessionToken(account.csrf);
-    setActor(account);
     setUser(account);
-    callbacks.current.onAuthenticated();
+    callbacks.current.onAuthenticated?.();
   };
   const endSession = () => {
     ++generation.current;
     setSessionToken("");
-    setActor(null);
     setUser(null);
     callbacks.current.onEnded();
   };
@@ -38,5 +35,5 @@ export function useSession({ onAuthenticated, onEnded }) {
     try { await clearDrafts(userId); }
     finally { endSession(); }
   };
-  return { user, setUser, actor, loading, signIn, signOut, endSession };
+  return { user, setUser, loading, signIn, signOut, endSession };
 }

@@ -1,6 +1,7 @@
+import { api } from "./lib/api";
 import React, { useEffect, useState } from 'react';
 
-export default function ReportSharing({ api, scopedUrl, year, quarter }) {
+export default function ReportSharing({ year, quarter }) {
   const [hours, setHours] = useState(72);
   const [shares, setShares] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,16 +24,16 @@ export default function ReportSharing({ api, scopedUrl, year, quarter }) {
       .catch(e => { if (active) setListError(e.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [api, query]);
+  }, [query]);
   const run = async (task) => {
     setBusy(true); setError(''); setNotice('');
     try { await task(); } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   return <section className="report-sharing" aria-labelledby="report-sharing-title">
-    <h3 id="report-sharing-title">Informe contable para la gestoría</h3>
+    <h3 id="report-sharing-title">Informe contable para tu gestor</h3>
     <p className="report-sharing-intro">Resumen, cálculos, ajustes, pagos anotados y fichas con justificantes e historial de revisión. Incluye un anexo desde enero para comprobar el IRPF acumulado.</p>
     <div className="packet-actions">
-      <a className="button" href={scopedUrl(`/api/reports/preview${query}`)} target="_blank" rel="noreferrer">Ver informe / Imprimir<span className="sr-only"> (se abre en otra pestaña)</span></a>
+      <a className="button" href={`/api/reports/preview${query}`} target="_blank" rel="noreferrer">Ver informe / Imprimir<span className="sr-only"> (se abre en otra pestaña)</span></a>
     </div>
     <form onSubmit={event => { event.preventDefault(); run(async () => {
       const result = await api('/reports/shares', {method: 'POST', body: JSON.stringify({year, quarter, hours})});

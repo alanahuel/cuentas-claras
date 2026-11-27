@@ -1,6 +1,5 @@
 import hashlib
 import json
-import pytest
 from app import document_ai
 from app.invoice_check import compare
 from test_app import env, client, invoice  # noqa: F401
@@ -166,13 +165,3 @@ def test_correction_preserves_deductions_and_blocks_inconsistent_money():
     patch, notes = correction_plan(item, reading, result['differences'])
     assert patch == {'date': '2026-09-30'} and notes
 
-
-def test_correction_respects_agency_approval(env, monkeypatch):
-    c, item, reading, calls = setup_check(env, monkeypatch)
-    check = c.post(f'/api/invoices/{item["id"]}/check').json()
-    with env.db() as con:
-        con.execute("INSERT INTO agencies(user_id,name,enabled) VALUES('bob','Agency',1)")
-        con.execute("INSERT INTO client_access(manager_id,client_id,managed,archived) VALUES('bob','alice',0,0)")
-    response = c.post(f'/api/invoices/{item["id"]}/apply-check', json={'version': 1, 'check_id': check['check_id']})
-    assert response.status_code == 403
-    assert c.get('/api/invoices').json()[0]['version'] == 1

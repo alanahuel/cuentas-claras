@@ -23,11 +23,11 @@ A personal full-stack project built with **React, TypeScript, FastAPI and SQLite
 
 My father struggles with gathering invoices for his accountant, not knowing how much tax he may have to pay, and printing the necessary documents one by one. I planned this application around that workflow: enter documents easily, see an estimate and prepare the invoices for his accountant.
 
-A product for accounting firms is a future idea. The repository includes exploratory agency/team code; it is not presented as a completed accountant-facing product. The portfolio case is an individual preparing their records and documents.
+The app is deliberately single-account: one self-employed person or small business keeps their own books and prepares what to hand over to their accountant. Earlier exploratory agency, team, messaging and AI-assistant features were removed.
 
 ## Try it in five minutes
 
-Requires Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22+.
+Requires Python 3.12+, [uv](https://docs.astral.sh/uv/) and Node.js 22+ and pnpm.
 
 ```bash
 git clone https://github.com/alanahuel/cuentas-claras.git
@@ -54,7 +54,7 @@ Upload [`autofill-invoice.pdf`](frontend/tests/fixtures/autofill-invoice.pdf) to
 
 | Responsibility | Implementation |
 | --- | --- |
-| HTTP boundary | [`lib/api.ts`](frontend/src/lib/api.ts): CSRF/workspace headers, multipart requests, normalized errors and session-expiry notification. |
+| HTTP boundary | [`lib/api.ts`](frontend/src/lib/api.ts): CSRF header, multipart requests, normalized errors and session-expiry notification. |
 | Session lifecycle | [`auth/useSession.js`](frontend/src/auth/useSession.js): restoration, sign-in, sign-out and expiry. [`Login.jsx`](frontend/src/auth/Login.jsx) owns the access form. |
 | Invoice workflow | [`InvoiceEditor.tsx`](frontend/src/invoices/InvoiceEditor.tsx): typed state, original preview, manual review and serialization. |
 | Extraction contracts | [`types.ts`](frontend/src/invoices/types.ts): separate API/form models and runtime validation with Zod. |
@@ -70,8 +70,8 @@ The TypeScript migration covers a complete workflow, not just renamed files: ext
 
 ```bash
 cd frontend
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 cd ../backend
 uv sync --frozen
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -79,7 +79,7 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Open **http://localhost:8000** and register. There are no default credentials and no AI keys are required. Local data is created in `backend/data/`, excluded from Git.
 
-For frontend development, run the backend with `APP_ORIGIN=http://localhost:5173`, run `npm run dev` in `frontend`, and open that exact origin. Optional external reading requires both `OPENAI_API_KEY` and `DOCUMENT_AI_MODEL` in the backend environment; native execution does not automatically load `.env`.
+For frontend development, run the backend with `APP_ORIGIN=http://localhost:5173`, run `pnpm run dev` in `frontend`, and open that exact origin. Optional external reading requires both `OPENAI_API_KEY` and `DOCUMENT_AI_MODEL` in the backend environment; native execution does not automatically load `.env`.
 
 ## Tests and reproducibility
 
@@ -87,9 +87,9 @@ For frontend development, run the backend with `APP_ORIGIN=http://localhost:5173
 cd backend
 uv run pytest -q
 cd ../frontend
-npm run test:unit
-npm run typecheck
-npm run build
+pnpm run test:unit
+pnpm run typecheck
+pnpm run build
 ```
 
 Unit tests cover manual-edit preservation, missing proposals, classification, malformed extraction, transport headers and error handling. Browser tests cover the actual form, upload/autofill, offline drafts, registration, deletion, session restoration/expiry and failed logout. Backend tests cover rules, access control and document workflows. Provider responses are simulated; these tests do not measure AI accuracy on real invoices.
@@ -98,12 +98,12 @@ For isolated browser tests, use a new directory ending in `cuentas-e2e`:
 
 ```bash
 # From the repository root, after installing/building:
-cd frontend && npx playwright install chromium && cd ..
+cd frontend && pnpm exec playwright install chromium && cd ..
 DATA_DIR=/tmp/review-cuentas-e2e backend/.venv/bin/python scripts/seed-test.py
 cd backend
 DATA_DIR=/tmp/review-cuentas-e2e APP_ORIGIN=http://127.0.0.1:8000 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 # In another terminal, from frontend:
-npm run test:portfolio
+pnpm run test:portfolio
 ```
 
 GitHub Actions runs backend tests, frontend unit tests, strict type checking, the production build and the portfolio browser suite. Other exploratory browser suites remain in the repository; they are not all part of this CI job.

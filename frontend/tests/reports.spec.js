@@ -23,7 +23,7 @@ test('dated report, print, temporary sharing and revocation', async ({ page, bro
   await page.reload();
   await page.getByRole('button', { name: 'Facturas y gastos', exact: true }).click();
   await page.getByLabel('Trimestre', { exact: true }).selectOption('2');
-  await expect(page.getByRole('heading', {name: 'Informe contable para la gestoría'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Informe contable para tu gestor'})).toBeVisible();
   const previewPromise = page.waitForEvent('popup');
   await page.getByRole('link', {name: 'Ver informe / Imprimir'}).click();
   const preview = await previewPromise;

@@ -8,12 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def main():
-    for command in ("uv", "npm"):
+    for command in ("uv", "pnpm"):
         if not shutil.which(command):
             raise SystemExit(f"Install {command} before running the demo (see README).")
     subprocess.run(["uv", "sync", "--frozen"], cwd=ROOT / "backend", check=True)
-    subprocess.run(["npm", "ci"], cwd=ROOT / "frontend", check=True)
-    subprocess.run(["npm", "run", "build"], cwd=ROOT / "frontend", check=True)
+    subprocess.run(["pnpm", "install", "--frozen-lockfile"], cwd=ROOT / "frontend", check=True)
+    subprocess.run(["pnpm", "run", "build"], cwd=ROOT / "frontend", check=True)
     with tempfile.TemporaryDirectory(prefix="cuentas-demo-") as temporary:
         env = os.environ.copy()
         env.update({

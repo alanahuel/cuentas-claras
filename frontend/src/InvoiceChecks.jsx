@@ -1,3 +1,4 @@
+import { api } from "./lib/api";
 import React, { useEffect, useRef, useState } from 'react';
 
 const labels = { matched: 'Sin diferencias detectadas', differences: 'Diferencias detectadas', incomplete: 'Lectura incompleta · revisar', no_document: 'Sin original asociado', outdated: 'Registro modificado · comprobar de nuevo', unchecked: 'Pendiente de comprobar', error: 'No se pudo comprobar' };
@@ -9,7 +10,7 @@ function display(value, field) {
   return String(value || 'Sin indicar');
 }
 
-export default function InvoiceChecks({ api, items, online, onEdit, scopedUrl, onCorrected }) {
+export default function InvoiceChecks({ items, online, onEdit, onCorrected }) {
   const [results, setResults] = useState({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -36,7 +37,7 @@ export default function InvoiceChecks({ api, items, online, onEdit, scopedUrl, o
       if (active.current && id === sequence.current) setResults(Object.fromEntries(rows.map(r => [r.invoice_id, r])));
     }).catch(e => { if (active.current && id === sequence.current) setError(e.message); })
       .finally(() => { if (active.current && id === sequence.current) setLoading(false); });
-  }, [api, signature]);
+  }, [signature]);
   const run = async (selected = items, reread = false) => {
     if (running.current) return;
     running.current = true; stopped.current = false; ++sequence.current;
@@ -138,7 +139,7 @@ export default function InvoiceChecks({ api, items, online, onEdit, scopedUrl, o
       <div className="packet-actions">
         {result.status === 'differences' && <button className="button primary" disabled={busy || !online || !result.check_id || !result.correctable_fields?.length} onClick={() => correct([{ item, result }])}>Corregir discrepancias</button>}
         <button className="button" disabled={busy} onClick={() => onEdit(item)}>Revisar registro</button>
-        {item.document_id && <><a className="button" href={scopedUrl(`/api/documents/${item.document_id}`)} target="_blank" rel="noreferrer">Ver original</a><button className="text-button" disabled={busy || !online} onClick={() => run([item], true)}>Volver a leer original</button></>}
+        {item.document_id && <><a className="button" href={`/api/documents/${item.document_id}`} target="_blank" rel="noreferrer">Ver original</a><button className="text-button" disabled={busy || !online} onClick={() => run([item], true)}>Volver a leer original</button></>}
       </div>
     </li>)}</ul>
     {visible.length > visibleCount && <button className="button" onClick={() => setVisibleCount(count => count + 10)}>Mostrar más resultados ({visible.length - visibleCount} restantes)</button>}

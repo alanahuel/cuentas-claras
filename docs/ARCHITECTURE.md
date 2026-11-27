@@ -2,15 +2,15 @@
 
 The refactor separates three responsibilities formerly held by `main.jsx`:
 
-- `lib/api.ts` owns HTTP requests, CSRF/workspace headers and normalized failures. `ApiError.status` remains available to callers. A 401 emits a session-expiry event except for a rejected login.
-- `auth/useSession.js` owns restoration, the authenticated actor, active user, sign-in, sign-out and expiry. A generation counter prevents a stale restoration response from overwriting a newer session. Workspace contents remain in the application; session changes invoke its reset callback.
+- `lib/api.ts` owns HTTP requests, the CSRF header and normalized failures. `ApiError.status` remains available to callers. A 401 emits a session-expiry event except for a rejected login.
+- `auth/useSession.js` owns restoration, the signed-in user, sign-in, sign-out and expiry. A generation counter prevents a stale restoration response from overwriting a newer session. Account data remains in the application; session changes invoke its reset callback.
 - `invoices/InvoiceEditor.tsx` owns the invoice form, original preview, extraction, manual review and submission. It imports the transport and shared controls rather than relying on enclosing module globals.
 
 `auth/Login.jsx` owns the access form. `components/ui.tsx` contains the existing Button, Field and ErrorBox markup; `lib/format.ts` contains money formatting/conversion. `offline.ts` stores typed invoice drafts by account. These are dependency boundaries, not a claim that the entire application has been modularized.
 
 ## A complete typed workflow
 
-`types.ts` defines invoice records, form state, line items, editor props and extraction results. `documentAutofill.ts` combines proposals with protected user fields; `InvoiceEditor.tsx` carries those types through upload, rendering, edits and serialization. All TypeScript is checked in strict mode during `npm run build` and CI. Existing JavaScript remains JavaScript (`checkJs: false`); the repository does not claim a whole-app migration.
+`types.ts` defines invoice records, form state, line items, editor props and extraction results. `documentAutofill.ts` combines proposals with protected user fields; `InvoiceEditor.tsx` carries those types through upload, rendering, edits and serialization. All TypeScript is checked in strict mode during `pnpm run build` and CI. Existing JavaScript remains JavaScript (`checkJs: false`); the repository does not claim a whole-app migration.
 
 ### Money: cents versus input text
 
@@ -34,4 +34,4 @@ Suggestion entries form a discriminated union: a `lines` entry carries line item
 
 ## Remaining tradeoffs
 
-`main.jsx` still coordinates navigation and contains older account, tax and experimental agency screens. The editor is isolated but still large; template management and document loading could become focused hooks in a subsequent change. The session hook remains JavaScript. There is one browser API client rather than a multi-instance dependency-injection system. The public UI remains Spanish because it serves a Spanish-speaking user; English documentation supports technical evaluation.
+`main.jsx` still coordinates navigation and contains the account and tax screens. The editor is isolated but still large; template management and document loading could become focused hooks in a subsequent change. The session hook remains JavaScript. There is one browser API client rather than a multi-instance dependency-injection system. The public UI remains Spanish because it serves a Spanish-speaking user; English documentation supports technical evaluation.

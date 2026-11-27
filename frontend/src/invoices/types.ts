@@ -26,13 +26,10 @@ export interface Invoice {
   request_id: string;
   version: number;
   lines: InvoiceLine[];
-  review_state?: string;
-  review_note?: string;
 }
 export type InvoiceForm = Omit<Invoice, "withholding" | "lines"> & { withholding: string; lines: FormLine[] };
 export type EditorInitial = Partial<Invoice> & { upload?: boolean; reextract?: boolean };
-export interface EditorUser { id: string; name: string; delegated?: boolean }
-export interface ReviewPolicy { required: boolean; can_approve: boolean }
+export interface EditorUser { id: string; name: string }
 export interface ReviewEntry { action: string; actor_name: string; at: number; version: number; comment?: string }
 export type InvoiceTemplate = Pick<Invoice, "party" | "nif" | "category" | "lines" | "withholding" | "note"> & { id: string; label: string; kind: "expense" | "client" };
 

@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run typecheck && vite build",
+    "build": "pnpm run typecheck && vite build",
     "test:e2e": "playwright test",
     "test:unit": "tsx --test tests/*.unit.js tests/*.unit.ts",
     "typecheck": "tsc --noEmit",
-    "test:portfolio": "playwright test tests/app.spec.js tests/document-autofill.spec.js tests/registration-reserve.spec.js tests/invoice-delete.spec.js tests/session.spec.js tests/invalid-extraction.spec.js tests/account-deletion.spec.js tests/photo-recurring-packet.spec.js tests/client-access.spec.js"
+    "test:portfolio": "playwright test tests/app.spec.js tests/document-autofill.spec.js tests/registration-reserve.spec.js tests/invoice-delete.spec.js tests/session.spec.js tests/invalid-extraction.spec.js tests/account-deletion.spec.js tests/photo-recurring-packet.spec.js"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.0",
@@ -27,5 +27,6 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^7.0.0"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

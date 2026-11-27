@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseExtraction } from "../src/invoices/types";
 import { documentSuggestions, mergeDocumentSuggestions } from "../src/invoices/documentAutofill";
-import { api, ApiError, setSessionToken, setWorkspaceId, scopedUrl } from "../src/lib/api";
+import { api, ApiError, setSessionToken } from "../src/lib/api";
 
 test("extraction boundary rejects invalid money, unsupported VAT and missing document IDs", () => {
   for (const raw of [
@@ -21,22 +21,19 @@ test("untrusted status cannot confirm an invoice; valid zero amounts remain sugg
   assert.equal(mergeDocumentSuggestions(form, result, new Set(["number"])).number, "manual");
 });
 
-test("transport applies CSRF/workspace headers and leaves multipart boundaries to the browser", async () => {
+test("transport applies the CSRF header, sends no workspace selector and leaves multipart boundaries to the browser", async () => {
   const original = globalThis.fetch;
   const calls: RequestInit[] = [];
   globalThis.fetch = async (_url, options) => { calls.push(options!); return new Response('{"ok":true}'); };
   try {
-    setSessionToken("csrf-test"); setWorkspaceId("client / 1");
+    setSessionToken("csrf-test");
     await api("/invoices", {method: "POST", body: "{}", headers: new Headers({"X-Test": "yes"})});
     await api("/documents", {method: "POST", body: new FormData()});
     const headers = new Headers(calls[0].headers);
     assert.equal(headers.get("X-CSRF-Token"), "csrf-test");
-    assert.equal(headers.get("X-Workspace-Id"), "client / 1");
+    assert.equal(headers.has("X-Workspace-Id"), false);
     assert.equal(headers.get("X-Test"), "yes");
     assert.equal(new Headers(calls[1].headers).has("Content-Type"), false);
-    assert.equal(scopedUrl("/api/export?year=2026"), "/api/export?year=2026&workspace=client%20%2F%201");
-    setSessionToken("");
-    assert.equal(scopedUrl("/api/export"), "/api/export?workspace=");
   } finally { globalThis.fetch = original; setSessionToken(""); }
 });
 

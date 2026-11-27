@@ -1,6 +1,6 @@
 # Referencia técnica del código
 
-Este documento describe comportamientos presentes en el código, no una lista de funcionalidades de producto terminadas. En particular, las secciones sobre gestorías, equipos y colaboración son trabajo exploratorio: ofrecer la aplicación a gestores es una intención futura. El alcance de portfolio está definido en el [README](../README.md).
+Este documento describe comportamientos presentes en el código, no una lista de funcionalidades de producto terminadas. La aplicación sirve a una sola persona por cuenta (autónomo o pyme): no hay espacios de gestoría, equipos ni mensajería. Lo que se entrega al gestor son la carpeta del trimestre, el informe compartible y la comprobación con los originales. El alcance de portfolio está definido en el [README](../README.md).
 
 Aplicación multiusuario en español: React + FastAPI + SQLite, documentos privados y OCR local (PDF/Tesseract). Primera versión funcional para registrar documentos existentes, revisar su información y consultar estimaciones fiscales.
 
@@ -21,8 +21,8 @@ Requiere Python >=3.12, uv, Node >=22 y Tesseract con español/inglés para foto
 
 ```bash
 cd frontend
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 cd ../backend
 uv sync --frozen
 uv run python -m app.manage create-user --email tu-correo@example.com --name 'Tu nombre'
@@ -32,7 +32,7 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Abre **http://localhost:8000** (el origen debe coincidir con `APP_ORIGIN`). Las contraseñas se piden de forma interactiva; no se pasan como argumentos. También puedes crear una cuenta desde «Registrarse». No hay credenciales predeterminadas.
 
-Desarrollo con Vite: `APP_ORIGIN=http://localhost:5173 uv run uvicorn app.main:app`, y `npm run dev` en frontend. Abre localhost:5173.
+Desarrollo con Vite: `APP_ORIGIN=http://localhost:5173 uv run uvicorn app.main:app`, y `pnpm run dev` en frontend. Abre localhost:5173.
 
 Variables: `DATA_DIR` (por defecto `backend/data` al arrancar desde backend), `FRONTEND_DIR`, `APP_ORIGIN`, `COOKIE_SECURE` (true con HTTPS).
 
@@ -40,10 +40,10 @@ Variables: `DATA_DIR` (por defecto `backend/data` al arrancar desde backend), `F
 
 ```bash
 cd backend && uv run pytest -q
-cd ../frontend && npm run build
+cd ../frontend && pnpm run build
 ```
 
-Prueba de navegador: usa un directorio aislado terminado en `cuentas-e2e`, ejecuta `scripts/seed-test.py` con `DATA_DIR` apuntando allí, arranca backend con `APP_ORIGIN=http://127.0.0.1:8000`, instala Chromium (`npx playwright install chromium`) y ejecuta `npm run test:e2e`. Los datos de ejemplo son exclusivamente sintéticos y no se despliegan.
+Prueba de navegador: usa un directorio aislado terminado en `cuentas-e2e`, ejecuta `scripts/seed-test.py` con `DATA_DIR` apuntando allí, arranca backend con `APP_ORIGIN=http://127.0.0.1:8000`, instala Chromium (`pnpm exec playwright install chromium`) y ejecuta `pnpm run test:e2e`. Los datos de ejemplo son exclusivamente sintéticos y no se despliegan.
 
 ## Límites que importan
 
@@ -66,19 +66,9 @@ Registro con nombre, correo normalizado y contraseña de al menos 12 caracteres,
 
 La reserva suma exclusivamente importes positivos a ingresar de IVA y del pago fraccionado de IRPF configurado; un IVA negativo no se descuenta del IRPF. Cuando no se conoce un régimen, la cifra se presenta como parcial y no se calcula un restante total. No estima la liquidación anual de Renta ni otras obligaciones (p. ej. retenciones a proveedores). El dinero apartado es un total manual por cuenta, año y trimestre, independiente de declaraciones, ingresos y gastos; no mueve dinero ni se arrastra al cambiar de periodo.
 
-## Colaboración y revisión por gestoría
+## Versiones anteriores con gestoría
 
-La cartera permite buscar clientes y abrir sus pendientes de todos los periodos. El titular de una cuenta con gestoría activa guarda borradores o los envía; el gestor aprueba y contabiliza, o solicita cambios con un comentario. El cliente corrige y reenvía. Cada intervención conserva autor, fecha y versión, y los documentos pendientes quedan fuera del cálculo fiscal. Las cuentas sin gestoría activa mantienen su revisión propia.
-
-Para volver a una cuenta normal: Clientes → Ajustes e historial → Volver a cuenta de autónomo → Cambiar a autónomo. Los clientes se conservan con acceso suspendido y se invalidan las invitaciones pendientes. Reactivar recupera solo las autorizaciones vigentes. Los equipos internos se administran desde la pestaña Equipo.
-
-
-## Equipo y asignaciones
-
-Clientes → Equipo permite invitar por código al correo de una cuenta, consultar incorporaciones y asignar clientes a cada colaborador. El invitado abre Gestoría y accesos → Equipo, comprueba el código y acepta. El titular administra toda su cartera; el colaborador ve solo los clientes asignados y puede revisarlos y aprobar documentos con su propia identidad en el historial. Los códigos caducan en 24 horas, son de un solo uso y se comparten manualmente.
-
-Desmarcar un cliente retira acceso; retirar al colaborador o salir del equipo elimina sus asignaciones. Archivar o desactivar suspende el acceso. Revocar desde la cuenta del cliente elimina también las asignaciones del equipo a ese cliente. Una nueva vinculación no las restaura automáticamente. No hay promoción de otros administradores ni rol de solo lectura en esta versión.
-
+Las versiones anteriores incluían espacios de gestoría, equipos, revisión delegada, mensajería y un asistente de ayuda con IA. Se retiraron al centrar el producto en una sola cuenta. Al arrancar, la migración elimina sus tablas y conserva facturas, documentos, historial de cada registro y auditoría. Las instrucciones de «cambios pedidos por la gestoría» que quedaran pendientes se copian a la nota del registro. Las cuentas que solo existían como clientes gestionados (sin contraseña) no pueden entrar. `python -m app.manage managed-clients` las lista, y `--delete-empty` borra solo las que no tienen datos. Durante la transición, el servidor responde 409 si una versión en caché envía un selector de espacio que no es la propia cuenta.
 
 ## Lectura y rellenado de documentos
 
@@ -100,7 +90,7 @@ Referencias de implementación: [archivos en Responses](https://developers.opena
 
 ### Pruebas del autocompletado
 
-`cd backend && uv run pytest -q` cubre el parser, PDF mixtos, validación de IA, aislamiento y límites. `cd frontend && npm run test:unit` comprueba la conservación de cambios. Con el servidor de pruebas aislado, `npm run test:e2e -- tests/document-autofill.spec.js tests/photo-recurring-packet.spec.js` verifica PDF, OCR real de una foto sintética, propuestas de IA simuladas y escritorio/móvil. Las pruebas no hacen llamadas externas. La calidad de IA sobre documentos reales debe evaluarse al configurar el proveedor.
+`cd backend && uv run pytest -q` cubre el parser, PDF mixtos, validación de IA, aislamiento y límites. `cd frontend && pnpm run test:unit` comprueba la conservación de cambios. Con el servidor de pruebas aislado, `pnpm run test:e2e -- tests/document-autofill.spec.js tests/photo-recurring-packet.spec.js` verifica PDF, OCR real de una foto sintética, propuestas de IA simuladas y escritorio/móvil. Las pruebas no hacen llamadas externas. La calidad de IA sobre documentos reales debe evaluarse al configurar el proveedor.
 
 
 ## Dashboard anual y guía del perfil fiscal
@@ -113,36 +103,13 @@ El perfil ofrece explicaciones junto a cada selección, comparaciones desplegabl
 
 Para probar en un puerto alternativo, define `PLAYWRIGHT_BASE_URL` al ejecutar los E2E y usa ese mismo origen en `APP_ORIGIN` del servidor de pruebas.
 
-## Ayuda con IA
-
-«Ayuda con IA» ofrece conversaciones privadas sobre el uso de Cuentas con una guía versionada en `backend/app/assistant.py`. Permite crear, cerrar, reabrir y eliminar conversaciones. Cerrar vuelve a la lista y conserva el historial en la cuenta; eliminar requiere confirmación y borra mensajes. No consulta facturas, perfiles ni chats de gestoría, no tiene herramientas y no ejecuta acciones. La pregunta y los mensajes recientes de esa conversación se envían a OpenAI; las respuestas se muestran como texto, sin interpretar HTML. No es asesoramiento fiscal ni garantiza respuestas correctas.
-
-El servidor conserva hasta 50 conversaciones por usuario y 100 envíos por conversación en SQLite, privados del usuario autenticado incluso al trabajar en expedientes delegados. El contexto incluye como máximo cinco intercambios completos y 8000 caracteres de historial; las conversaciones largas siguen visibles, pero el modelo no recibe su parte más antigua. Estos tokens también cuentan en los límites. Las claves de envío evitan cobrar dos veces al recuperar una respuesta completada. Solo se genera una respuesta simultánea por conversación. Un envío interrumpido queda señalado como fallido después de dos minutos; los fallos conservan la reserva de consumo.
-
-Eliminar la cuenta borra sus conversaciones y mensajes por cascada. Las copias cifradas conservan su rotación de 14 días. Se mantiene `/api/assistant` para pestañas de la versión anterior, con los mismos límites y sin almacenar ese formato anterior de preguntas independientes. «Mensajes» se muestra solo con una gestoría activa vinculada, una gestoría propia activa o pertenencia activa a un equipo.
-
-Límites predeterminados, configurables por entorno:
-
-| Variable | Valor |
-| --- | ---: |
-| `ASSISTANT_DAILY_LIMIT` | 20 preguntas por usuario/día |
-| `ASSISTANT_MONTHLY_TOKENS` | 100000 tokens por usuario/mes |
-| `ASSISTANT_GLOBAL_DAILY_LIMIT` | 200 preguntas/día en toda la app |
-| `ASSISTANT_GLOBAL_MONTHLY_TOKENS` | 1000000 tokens/mes en toda la app |
-
-Además, 3 peticiones por minuto/usuario, 1200 caracteres por pregunta, 600 tokens máximos de salida y 30 segundos de espera. Día y mes naturales en UTC. Los tokens incluyen la guía enviada y la respuesta. Se reserva un margen conservador antes de llamar al proveedor y se ajusta al consumo devuelto; cuando queda menos que la reserva necesaria se rechaza la petición. Un fallo mantiene la reserva y cuenta como intento, porque puede haberse facturado. No hay reintentos automáticos.
-
-Los contadores SQLite se actualizan atómicamente y pertenecen al usuario autenticado, incluso al usar expedientes delegados. Persisten entre reinicios; borrar una cuenta elimina sus contadores pero conserva el consumo global. Son límites exclusivos del asistente, no de la lectura documental ni del resto de usos de la clave API. El límite de tokens no es un presupuesto exacto en euros. `store: false` desactiva el almacenamiento de respuestas recuperables en la API, no garantiza ausencia de retención del proveedor.
-
-Pruebas: `cd backend && uv run pytest -q tests/test_assistant.py`; navegador con servidor aislado: `npm run test:e2e -- tests/assistant.spec.js`. Las pruebas automatizadas simulan el proveedor. Documentación oficial: [Responses API](https://developers.openai.com/api/reference/python/resources/responses/methods/create), [modelo y precios](https://developers.openai.com/api/docs/models/gpt-4.1-mini).
-
 ### Eliminar documentos sin registrar
 
 Cada original de «Documentos sin registrar» tiene un botón Eliminar. Tras confirmar, se retiran el archivo y la lectura guardada, se audita el operador y se actualiza la lista. El servidor exige acceso al espacio y rechaza borrar cualquier documento asociado a un registro, incluido un borrador. El borrado se serializa con la asociación a registros; una lectura en curso no puede resucitar un original eliminado. Si falla el borrado físico se registra en la cola de limpieza y se informa al usuario. Las copias cifradas conservan su retención habitual de 14 días.
 
-### Informe contable compartido con la gestoría
+### Informe contable compartido con tu gestor
 
-En **Facturas y gastos → Informe contable para la gestoría**, elige ejercicio y trimestre y abre **Ver informe / Imprimir**. La vista incluye resumen, comprobaciones pendientes, perfil, estimaciones y ajustes, pagos anotados, registros, notas e historial de revisión. Los justificantes se abren desde cada ficha; la carpeta PDF/ZIP existente permite imprimir o entregar los originales juntos. El anexo incluye los registros anteriores del año necesarios para contrastar el IRPF acumulado. Los borradores están identificados y quedan fuera de los cálculos.
+En **Facturas y gastos → Informe contable para tu gestor**, elige ejercicio y trimestre y abre **Ver informe / Imprimir**. La vista incluye resumen, comprobaciones pendientes, perfil, estimaciones y ajustes, pagos anotados, registros, notas e historial de revisión. Los justificantes se abren desde cada ficha; la carpeta PDF/ZIP existente permite imprimir o entregar los originales juntos. El anexo incluye los registros anteriores del año necesarios para contrastar el IRPF acumulado. Los borradores están identificados y quedan fuera de los cálculos.
 
 **Crear enlace temporal** guarda una copia fechada del informe. Puedes escoger 1 hora, 24 horas, 3 días, 7 días o 30 días. Copia el enlace al crearlo: no se puede recuperar después, aunque sí revocarlo y crear otro. Cualquier persona que lo reciba puede consultar los datos y descargar los justificantes incluidos sin una cuenta. El enlace no incorpora cambios posteriores; crea uno nuevo para entregar una nueva versión.
 
@@ -168,9 +135,9 @@ Se conservan categoría, notas, original y porcentajes de deducibilidad. Los imp
 
 **Documentos sin registrar → Eliminar todos (N)** ofrece una confirmación con el número de archivos. Solo solicita los identificadores visibles al pulsar: archivos nuevos o asociados entretanto a un registro se conservan. El borrado individual confirma junto al archivo. Los paneles usan claves de React distintas para evitar duplicados al navegar entre pantallas.
 
-Prueba de navegador de estas acciones: arrancar `DATA_DIR=/tmp/corrections-cuentas-e2e APP_ORIGIN=http://127.0.0.1:8018 uv run python tests/serve_invoice_checks.py` desde backend y ejecutar `INVOICE_CHECKS_FIXTURE=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:8018 npm run test:e2e -- tests/check-corrections.spec.js` desde frontend. Este servidor de pruebas usa una lectura sintética y nunca llama al proveedor real.
+Prueba de navegador de estas acciones: arrancar `DATA_DIR=/tmp/corrections-cuentas-e2e APP_ORIGIN=http://127.0.0.1:8018 uv run python tests/serve_invoice_checks.py` desde backend y ejecutar `INVOICE_CHECKS_FIXTURE=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:8018 pnpm run test:e2e -- tests/check-corrections.spec.js` desde frontend. Este servidor de pruebas usa una lectura sintética y nunca llama al proveedor real.
 
 
 ### Eliminar facturas o gastos duplicados
 
-Abre el registro desde Facturas y gastos y pulsa **Eliminar factura** o **Eliminar gasto**. Se pide confirmación, se verifica la versión y se retira el registro de los cálculos con auditoría del operador. El justificante se conserva: si ningún otro registro lo usa, aparece en Documentos sin registrar. En cuentas con gestoría activa, solo un operador delegado puede eliminar registros ya contabilizados; los borradores conservan los permisos anteriores. Los informes compartidos son copias fechadas y no se reescriben tras eliminar un registro.
+Abre el registro desde Facturas y gastos y pulsa **Eliminar factura** o **Eliminar gasto**. Se pide confirmación, se verifica la versión y se retira el registro de los cálculos con auditoría del operador. El justificante se conserva: si ningún otro registro lo usa, aparece en Documentos sin registrar. Los informes compartidos son copias fechadas y no se reescriben tras eliminar un registro.

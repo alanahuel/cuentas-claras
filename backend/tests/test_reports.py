@@ -33,7 +33,7 @@ def test_report_snapshot_scope_and_revocation(env):
     assert '2.000,00 €' not in public.get(share['url']).text
     assert bob.get('/api/reports/shares?year=2026&quarter=1').json() == []
     assert bob.delete('/api/reports/shares/' + share['id']).status_code == 404
-    assert bob.get('/api/reports/preview?year=2026&quarter=1&workspace=alice').status_code == 403
+    assert bob.get('/api/reports/preview?year=2026&quarter=1&workspace=alice').status_code == 409
     assert alice.delete('/api/reports/shares/' + share['id']).status_code == 200
     assert public.get(share['url']).status_code == 404
     assert public.get(share['url'] + '/status').status_code == 404

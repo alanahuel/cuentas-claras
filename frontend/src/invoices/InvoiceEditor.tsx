@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, Upload, FileText, LoaderCircle, X, Plus, Trash2, Check } from "lucide-react";
-import { api, scopedUrl, errorMessage } from "../lib/api";
+import { api, errorMessage } from "../lib/api";
 import { money, decimal, cents, today } from "../lib/format";
 import { Button, Field, ErrorBox } from "../components/ui";
 import { saveDraft } from "../offline";
 import { documentFieldLabels, documentSuggestions, mergeDocumentSuggestions, suggestionKeys, suggestionEntries } from "./documentAutofill";
-import { parseExtraction, type EditorInitial, type EditorUser, type InvoiceForm, type FormLine, type ExtractionResult, type ReviewPolicy, type ReviewEntry, type InvoiceTemplate, type InvoiceStatus, type Invoice } from "./types";
+import { parseExtraction, type EditorInitial, type EditorUser, type InvoiceForm, type FormLine, type ExtractionResult, type ReviewEntry, type InvoiceTemplate, type InvoiceStatus, type Invoice } from "./types";
+// Entries written before the app became single-account keep their original wording.
 const reviewActions: Record<string, string> = { submitted: "Enviado a gestoría", changes_requested: "Cambios solicitados", approved: "Aprobado y contabilizado", edited: "Datos modificados", corrected_from_original: "Discrepancias corregidas desde el original" };
 interface Props { initial: EditorInitial; user: EditorUser; onClose: () => void; onSave: (message: string) => Promise<void> }
 export default function InvoiceEditor({ initial, user, onClose, onSave }: Props) {
@@ -62,27 +63,15 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
     [busy, setBusy] = useState(false),
     [checked, setChecked] = useState(false),
     [dirty, setDirty] = useState(false);
-  const [policy, setPolicy] = useState<ReviewPolicy | null>(null);
   const [reviewHistory, setReviewHistory] = useState<ReviewEntry[]>([]);
-  const [reviewComment, setReviewComment] = useState("");
-  const [returnOpen, setReturnOpen] = useState(false);
-  const sendToAgency = policy?.required && !policy?.can_approve;
   useEffect(() => {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || !initial.id) return;
     let cancelled = false;
-    Promise.all([api<ReviewPolicy>("/review-policy"), initial.id ? api<ReviewEntry[]>(`/invoices/${initial.id}/reviews`) : Promise.resolve([])])
-      .then(([nextPolicy, history]) => { if (!cancelled) { setPolicy(nextPolicy); setReviewHistory(history); } })
+    api<ReviewEntry[]>(`/invoices/${initial.id}/reviews`)
+      .then((history) => { if (!cancelled) setReviewHistory(history); })
       .catch((e) => { if (!cancelled) setError(errorMessage(e)); });
     return () => { cancelled = true; };
   }, []);
-  const returnForChanges = async () => {
-    setError("");
-    setBusy(true);
-    try {
-      await api(`/invoices/${initial.id}/request-changes`, {method: "POST", body: JSON.stringify({version: form.version, comment: reviewComment.trim()})});
-      await onSave("Cambios solicitados. El cliente verá el comentario al abrir su cuenta.");
-    } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
-  };
   const [templates, setTemplates] = useState<InvoiceTemplate[]>([]),
     [selectedTemplate, setSelectedTemplate] = useState(""),
     [templateName, setTemplateName] = useState(""),
@@ -235,7 +224,7 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
   };
   useEffect(() => {
     if (initial.document_id)
-      fetch(scopedUrl("/api/documents/" + initial.document_id))
+      fetch("/api/documents/" + initial.document_id)
         .then((r) => {
           if (!r.ok) throw new Error("No se pudo abrir el documento.");
           return r.blob();
@@ -285,14 +274,13 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
     },
     { base: 0, vat: 0 },
   );
-  const save = async (status: InvoiceStatus | "submit") => {
+  const save = async (status: InvoiceStatus) => {
     setError("");
     setBusy(true);
     try {
-      const payload: Invoice & {review_action: "submit" | "save"} = {
+      const payload: Invoice = {
         ...form,
-        status: status === "submit" ? "draft" : status,
-        review_action: status === "submit" ? "submit" : "save",
+        status,
         withholding: cents(form.withholding),
         lines: form.lines.map((l) => ({ ...l, base: cents(l.base) })),
       };
@@ -301,10 +289,6 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
           "Comprueba los datos y marca la confirmación de revisión.",
         );
       if (!navigator.onLine) {
-        if (user.delegated)
-          throw new Error(
-            "Para trabajar en una cuenta de cliente necesitas conexión.",
-          );
         if (initial.id || payload.document_id)
           throw new Error(
             "Para editar registros o guardar documentos cargados necesitas conexión.",
@@ -320,10 +304,8 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
         body: JSON.stringify(payload),
       });
       await onSave(
-        status === "submit"
-          ? "Documento enviado a gestoría. Pendiente de aprobación."
-          : status === "confirmed"
-          ? user.delegated ? `Documento aprobado en el expediente de ${user.name}.` : "Documento revisado. Tus cuentas están actualizadas."
+        status === "confirmed"
+          ? "Documento revisado. Tus cuentas están actualizadas."
           : "Borrador guardado. Puedes revisarlo más tarde.",
       );
     } catch (e) {
@@ -362,7 +344,6 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
         <div>
           <h2 id="editor-title">
             {initial.id ? "Revisar documento" : "Añadir un documento"}
-            {user.delegated ? ` · ${user.name}` : ""}
           </h2>
           <p>
             {form.document_id
@@ -384,7 +365,7 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          save(sendToAgency ? "submit" : "confirmed");
+          save("confirmed");
         }}
       >
         <div className="editor-columns">
@@ -823,20 +804,14 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
                 onChange={(e) => change("note", e.target.value)}
               />
             </Field>
-            <section className="document-review" aria-label="Revisión de gestoría">
-              {sendToAgency && <p>Tu gestoría debe aprobar este documento antes de contabilizarlo. Puedes guardar un borrador o enviarlo a revisión.</p>}
-              {initial.review_state === "changes_requested" && <div className="review-feedback"><h3>Cambios solicitados</h3><p>{initial.review_note}</p></div>}
-              {initial.status === "confirmed" && <p>Guardar como borrador retira este registro de los cálculos. Los cambios necesitarán una nueva revisión.</p>}
-              {reviewHistory.length > 0 && <details className="review-history"><summary>Historial de revisión ({reviewHistory.length})</summary><ol>{reviewHistory.map((entry, index) => <li key={index}><strong>{reviewActions[entry.action] || entry.action}</strong><small>{entry.actor_name} · {new Date(entry.at * 1000).toLocaleString("es-ES")} · Versión {entry.version}</small>{entry.comment && <p>{entry.comment}</p>}</li>)}</ol></details>}
-              {policy?.can_approve && initial.review_state === "submitted" && <div className="request-changes">
-                <Button type="button" disabled={busy} onClick={() => setReturnOpen(!returnOpen)} aria-expanded={returnOpen}>Pedir cambios al cliente</Button>
-                {returnOpen && <div><Field label="Qué debe corregir el cliente"><textarea rows={3} maxLength={2000} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} /></Field>{dirty && <p>Hay cambios sin guardar. Guarda el documento como borrador o cierra y vuelve a abrir la revisión para devolver la versión original.</p>}<Button type="button" disabled={busy || dirty || !reviewComment.trim()} onClick={returnForChanges}>Enviar solicitud de cambios</Button></div>}
-              </div>}
-            </section>
-            {!sendToAgency && <label className="review-check">
+            {(initial.status === "confirmed" || reviewHistory.length > 0) && <section className="document-review" aria-label="Historial del registro">
+              {initial.status === "confirmed" && <p>Guardar como borrador retira este registro de los cálculos hasta que lo vuelvas a confirmar.</p>}
+              {reviewHistory.length > 0 && <details className="review-history"><summary>Historial del registro ({reviewHistory.length})</summary><ol>{reviewHistory.map((entry, index) => <li key={index}><strong>{reviewActions[entry.action] || entry.action}</strong><small>{entry.actor_name} · {new Date(entry.at * 1000).toLocaleString("es-ES")} · Versión {entry.version}</small>{entry.comment && <p>{entry.comment}</p>}</li>)}</ol></details>}
+            </section>}
+            <label className="review-check">
               <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
               He comprobado el original, los importes y su deducibilidad.
-            </label>}
+            </label>
             <ErrorBox message={error} />
           </div>
         </div>
@@ -853,7 +828,7 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
             </Button>
           )}
           <span className="spacer" />
-          {!sendToAgency && !checked && policy && navigator.onLine && (
+          {!checked && navigator.onLine && (
             <button type="button" className="footer-hint text-button" onClick={() => { const box = dialog.current?.querySelector<HTMLInputElement>(".review-check input"); box?.scrollIntoView({ block: "center" }); box?.focus(); }}>
               Marca «He comprobado el original» para registrar
             </button>
@@ -864,10 +839,10 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
           <Button
             className="primary"
             type="submit"
-            disabled={busy || !policy || (!sendToAgency && !checked) || !navigator.onLine}
+            disabled={busy || !checked || !navigator.onLine}
             icon={Check}
           >
-            {sendToAgency ? "Enviar a gestoría" : policy?.can_approve ? "Aprobar y contabilizar" : "Confirmar y registrar"}
+            Confirmar y registrar
           </Button>
         </footer>
       </form>

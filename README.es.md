@@ -25,7 +25,7 @@ El autocompletado es una ayuda: conserva las correcciones manuales y exige revis
 
 A mi padre le resulta difícil reunir las facturas para su gestora, no saber de antemano cuánto tendrá que pagar de impuestos y tener que imprimir uno a uno los documentos necesarios. Diseñé el proyecto alrededor de ese recorrido: subir la información de forma sencilla, consultar una estimación y preparar las facturas para entregarlas a la gestora.
 
-La intención futura es ofrecer una herramienta también a gestorías. Esa versión no se presenta como un producto implementado: el repositorio contiene código exploratorio de colaboración, pero el caso de uso de este portfolio es la preparación de las cuentas del autónomo.
+La aplicación es deliberadamente de una sola cuenta: un autónomo o una pyme lleva sus propias cuentas y prepara lo que entrega a su gestor. Se retiraron las funciones exploratorias de gestoría, equipos, mensajería y asistente con IA.
 
 ## Recorrido principal
 
@@ -65,13 +65,13 @@ Ejecuta `python3 scripts/demo.py` desde la raíz. Abre http://localhost:8030 y u
 
 ## Ejecutar en local
 
-Requisitos: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 22+ y, para OCR de fotos, Tesseract con español e inglés.
+Requisitos: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 22+ and pnpm y, para OCR de fotos, Tesseract con español e inglés.
 
 ```bash
 git clone https://github.com/alanahuel/cuentas-claras.git
 cd cuentas-claras/frontend
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 cd ../backend
 uv sync --frozen
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -79,7 +79,7 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Abre **http://localhost:8000** y crea una cuenta. No hay contraseñas predeterminadas ni hacen falta claves de IA. El backend crea `backend/data/`, excluido de Git.
 
-Para desarrollo, ejecuta el backend con `APP_ORIGIN=http://localhost:5173` y `npm run dev` en otra terminal dentro de `frontend`; abre ese mismo origen.
+Para desarrollo, ejecuta el backend con `APP_ORIGIN=http://localhost:5173` y `pnpm run dev` en otra terminal dentro de `frontend`; abre ese mismo origen.
 
 ## Pruebas
 
@@ -87,8 +87,8 @@ Para desarrollo, ejecuta el backend con `APP_ORIGIN=http://localhost:5173` y `np
 cd backend
 uv run pytest -q
 cd ../frontend
-npm run test:unit
-npm run build
+pnpm run test:unit
+pnpm run build
 ```
 
 Los tests cubren aislamiento entre cuentas, permisos, extracción y validación de documentos, cálculo, informes y eliminación de registros. Las pruebas unitarias del autocompletado verifican específicamente que las sugerencias no borren las correcciones del usuario. Las respuestas de IA se simulan; estas pruebas no acreditan la precisión del proveedor sobre facturas reales.
@@ -97,13 +97,13 @@ Para ejecutar los flujos de navegador con datos sintéticos:
 
 ```bash
 cd frontend
-npx playwright install chromium
+pnpm exec playwright install chromium
 cd ..
 DATA_DIR=/tmp/portfolio-cuentas-e2e backend/.venv/bin/python scripts/seed-test.py
 cd backend
 DATA_DIR=/tmp/portfolio-cuentas-e2e APP_ORIGIN=http://127.0.0.1:8000 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 # En otra terminal, desde frontend:
-npm run test:e2e -- tests/app.spec.js tests/document-autofill.spec.js tests/registration-reserve.spec.js tests/invoice-delete.spec.js
+pnpm run test:e2e -- tests/app.spec.js tests/document-autofill.spec.js tests/registration-reserve.spec.js tests/invoice-delete.spec.js
 ```
 
 Usa un directorio de pruebas nuevo. El script exige que termine en `cuentas-e2e`; genera `demo@example.test` y `test@example.test`, con contraseña exclusivamente de prueba `solo-pruebas-locales`. No ejecutes esta carga sobre datos reales.
@@ -114,7 +114,7 @@ GitHub Actions ejecuta las pruebas de backend, las unitarias de frontend, la com
 
 Proyecto personal de **[Alan](https://github.com/alanahuel)**, motivado por una necesidad familiar. El código se desarrolló con asistencia de IA. Esta publicación incluye revisión del repositorio, preparación de documentación y ejecución de pruebas con Codex.
 
-Mi aportación confirmada es identificar la necesidad familiar y plantear el recorrido del producto: carga sencilla, previsión de impuestos y preparación de documentos para la gestora, con una posible evolución futura hacia gestorías. El código se ha trabajado con asistencia de IA; no se atribuye la programación manual de cada componente ni un reparto de implementación y depuración que no esté documentado. Los archivos y pruebas enlazados permiten revisar el resultado técnico.
+Mi aportación confirmada es identificar la necesidad familiar y plantear el recorrido del producto: carga sencilla, previsión de impuestos y preparación de documentos para la gestora. El código se ha trabajado con asistencia de IA; no se atribuye la programación manual de cada componente ni un reparto de implementación y depuración que no esté documentado. Los archivos y pruebas enlazados permiten revisar el resultado técnico.
 
 ## Alcance y siguientes mejoras
 

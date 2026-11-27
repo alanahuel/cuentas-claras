@@ -1,12 +1,8 @@
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState } from "react";
-import { ClientActivationForm } from "../ClientAccess";
 import { api } from "../lib/api";
 import { Button, Field, ErrorBox } from "../components/ui";
 export default function Login({ onLogin, online }) {
-  const initialClientCode = new URLSearchParams(window.location.hash.slice(1)).get("activar-cliente") || "";
-  const [activatingClient, setActivatingClient] = useState(!!initialClientCode);
-  const [accountType, setAccountType] = useState("personal");
   const [registering, setRegistering] = useState(
       new URLSearchParams(window.location.search).get("registro") === "1",
     ),
@@ -30,7 +26,7 @@ export default function Login({ onLogin, online }) {
           method: "POST",
           body: JSON.stringify(
             registering
-              ? { name, email, password, account_type: accountType }
+              ? { name, email, password }
               : { email, password },
           ),
         }),
@@ -41,7 +37,6 @@ export default function Login({ onLogin, online }) {
       setBusy(false);
     }
   };
-  if (activatingClient) return <ClientActivationForm api={api} onLogin={onLogin} initialCode={initialClientCode} onCancel={() => { history.replaceState(null,"",location.pathname); setActivatingClient(false); }} />;
   return (
     <main className="login">
       <section className="login-story">
@@ -82,17 +77,6 @@ export default function Login({ onLogin, online }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-            </Field>
-          )}
-          {registering && (
-            <Field label="Tipo de cuenta">
-              <select
-                value={accountType}
-                onChange={(e) => setAccountType(e.target.value)}
-              >
-                <option value="personal">Autónomo · mi actividad</option>
-                <option value="agency">Gestoría · varios clientes</option>
-              </select>
             </Field>
           )}
           <Field label="Correo electrónico">
@@ -169,7 +153,6 @@ export default function Login({ onLogin, online }) {
               {registering ? "Iniciar sesión" : "Crear una cuenta"}
             </button>
           </div>
-          <button className="text-button login-activate" type="button" onClick={() => setActivatingClient(true)}>¿Te ha invitado tu gestoría? Activar acceso de cliente</button>
           <p className="login-help">
             {registering
               ? "Tus registros estarán separados de los de otras cuentas. El correo se utiliza para identificar tu acceso; no se envía un mensaje de verificación."

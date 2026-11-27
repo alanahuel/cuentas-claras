@@ -1,10 +1,6 @@
-/** Browser transport: credentials stay in cookies; only CSRF/workspace metadata is held here. */
+/** Browser transport: credentials stay in cookies; only the CSRF token is held here. */
 let csrf = "";
-let workspaceId = "";
-export const getWorkspaceId = () => workspaceId;
-export const setWorkspaceId = (id: string) => { workspaceId = id; };
-export function setSessionToken(token: string) { csrf = token; workspaceId = ""; }
-export const scopedUrl = (url: string) => `${url}${url.includes("?") ? "&" : "?"}workspace=${encodeURIComponent(workspaceId)}`;
+export function setSessionToken(token: string) { csrf = token; }
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) { super(message); this.name = "ApiError"; }
 }
@@ -16,7 +12,6 @@ export async function api<T = unknown>(path: string, options: RequestInit = {}):
   const headers = new Headers(options.headers);
   if (!(options.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   headers.set("X-CSRF-Token", csrf);
-  headers.set("X-Workspace-Id", workspaceId);
   const response = await fetch("/api" + path, {...options, headers});
   if (!response.ok) {
     if (response.status === 401 && path !== "/login") window.dispatchEvent(new Event("session-ended"));
