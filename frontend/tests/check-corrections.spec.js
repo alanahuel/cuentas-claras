@@ -24,12 +24,12 @@ test('correct individually and together; delete one or all unattached files with
   for (const name of ['uno.pdf', 'dos.pdf', 'tres.pdf']) await upload(name, name);
   await page.goto('/');
   for (let i = 0; i < 3; i++) {
-    await page.getByRole('button', { name: 'Facturas y gastos', exact: true }).click();
+    await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Documentos sin registrar', exact: true })).toHaveCount(1);
-    await page.getByRole('button', { name: 'Vista general', exact: true }).click();
+    await page.getByRole('link', { name: 'Vista general', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Documentos sin registrar', exact: true })).toHaveCount(0);
   }
-  await page.getByRole('button', { name: 'Facturas y gastos', exact: true }).click();
+  await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
   await page.getByRole('button', { name: 'Comprobar todas las facturas', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Corregir todas las discrepancias (3)', exact: true })).toBeEnabled();
   await expect(page.locator('.check-results')).not.toBeVisible();

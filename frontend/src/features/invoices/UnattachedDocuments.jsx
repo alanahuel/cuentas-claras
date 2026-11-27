@@ -1,7 +1,8 @@
+import { api } from "../../lib/api";
 import React, { useRef, useState } from 'react';
 import { FileText, Trash2 } from 'lucide-react';
 
-export default function UnattachedDocuments({ items, api, onOpen, onDeleted }) {
+export default function UnattachedDocuments({ items, onOpen, onDeleted }) {
   const [selected, setSelected] = useState(null), [busy, setBusy] = useState(false);
   const [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [removed, setRemoved] = useState([]);

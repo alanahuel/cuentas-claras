@@ -1,8 +1,8 @@
-import { api } from "./lib/api";
+import { api } from "../../lib/api";
+import { money } from "../../lib/format";
 import React, { useEffect, useRef, useState } from 'react';
 
 const labels = { matched: 'Sin diferencias detectadas', differences: 'Diferencias detectadas', incomplete: 'Lectura incompleta · revisar', no_document: 'Sin original asociado', outdated: 'Registro modificado · comprobar de nuevo', unchecked: 'Pendiente de comprobar', error: 'No se pudo comprobar' };
-const money = value => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value / 100);
 function display(value, field) {
   if (field === 'lines') return value.map(line => `${money(line.base)} de base · IVA ${line.vat_rate} %: ${money(line.vat)}`).join('; ');
   if (['detected_total', 'withholding'].includes(field)) return money(value);

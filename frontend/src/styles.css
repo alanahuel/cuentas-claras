@@ -137,7 +137,8 @@ nav {
   display: grid;
   gap: 7px;
 }
-nav button {
+nav :is(button, a) {
+  text-decoration: none;
   border: 0;
   background: transparent;
   display: flex;
@@ -149,10 +150,10 @@ nav button {
   font-size: 0.87rem;
   color: #4c5f52;
 }
-nav button:hover {
+nav :is(button, a):hover {
   background: #dce4d8;
 }
-nav button[aria-current] {
+nav :is(button, a)[aria-current] {
   color: white;
   background: var(--green);
 }
@@ -1071,7 +1072,7 @@ dl .total {
     border-top: 1px solid #cbd4c5;
     gap: 3px;
   }
-  .sidebar nav button {
+  .sidebar nav :is(button, a) {
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -2202,7 +2203,7 @@ select,
   /* Bottom navigation: every destination fits, short visible labels, full accessible names. */
   .sidebar nav,
   .sidebar.delegated nav { overflow-x: visible; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
-  .sidebar nav button { position: relative; min-width: 0; font-size: .66rem; padding: 8px 2px; }
+  .sidebar nav :is(button, a) { position: relative; min-width: 0; font-size: .66rem; padding: 8px 2px; }
   .sidebar nav .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sidebar nav .nav-short { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .sidebar nav b { display: block; position: absolute; top: 3px; left: calc(50% + 7px); margin: 0; padding: 1px 5px; border-radius: 9px; font-size: .6rem; line-height: 1.4; background: var(--accent); color: white; }

@@ -1452,6 +1452,21 @@ def health():
     return {"status": "ok"}
 
 
+class SinglePageApp(StaticFiles):
+    """Serve index.html for client routes such as /facturas; keep 404 for API and assets."""
+
+    async def get_response(self, path, scope):
+        from starlette.exceptions import HTTPException as StarletteHTTPException
+
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as error:
+            last = path.rsplit("/", 1)[-1]
+            if error.status_code != 404 or path.startswith("api") or "." in last:
+                raise
+            return await super().get_response("index.html", scope)
+
+
 DIST = Path(os.getenv("FRONTEND_DIR", "../frontend/dist"))
 if DIST.exists():
-    app.mount("/", StaticFiles(directory=DIST, html=True), name="frontend")
+    app.mount("/", SinglePageApp(directory=DIST, html=True), name="frontend")

@@ -1,12 +1,19 @@
 # Frontend boundaries and TypeScript decisions
 
-The refactor separates three responsibilities formerly held by `main.jsx`:
+The frontend is organized by responsibility:
 
-- `lib/api.ts` owns HTTP requests, the CSRF header and normalized failures. `ApiError.status` remains available to callers. A 401 emits a session-expiry event except for a rejected login.
-- `auth/useSession.js` owns restoration, the signed-in user, sign-in, sign-out and expiry. A generation counter prevents a stale restoration response from overwriting a newer session. Account data remains in the application; session changes invoke its reset callback.
-- `invoices/InvoiceEditor.tsx` owns the invoice form, original preview, extraction, manual review and submission. It imports the transport and shared controls rather than relying on enclosing module globals.
+- `main.tsx` mounts React in strict mode with a `BrowserRouter` and registers the service worker.
+- `app/App.tsx` chooses between the access screen and the signed-in app and declares the routes: `/` (overview), `/facturas`, `/facturas/pendientes`, `/impuestos`, `/cuenta` and `/cuenta/informacion`. The backend serves `index.html` for these client routes, so reload, deep links and the back button stay inside the app.
+- `app/routes.ts` describes each screen once: title, subtitle, whether the period selector applies and its navigation entry.
+- `app/ledger.tsx` is the shared state of a signed-in account: period, records, summary, unattached documents, offline drafts, the open editor and notices. Screens read it with `useLedger()` instead of receiving long prop chains.
+- `app/AppShell.tsx` is the layout shared by every screen.
+- `pages/` holds one component per route; `features/` holds the pieces they compose (account, home, invoices, tax and the hand-off to the accountant).
+- `hooks/` contains `useOnlineStatus` (connectivity as state) and `useAsyncAction` (busy/error bookkeeping for one action).
+- `lib/api.ts` owns HTTP requests, the CSRF header and normalized failures. A 401 emits a session-expiry event except for a rejected login. `lib/format.ts` is the only place that formats or parses money; `percentage` rounds half up exactly like the backend. `lib/period.ts` holds quarter helpers.
+- `auth/useSession.ts` owns restoration, the signed-in user, sign-in, sign-out and expiry. A generation counter prevents a stale restoration response from overwriting a newer session.
+- `invoices/InvoiceEditor.tsx` owns the invoice form, original preview, extraction, manual review and submission.
 
-`auth/Login.jsx` owns the access form. `components/ui.tsx` contains the existing Button, Field and ErrorBox markup; `lib/format.ts` contains money formatting/conversion. `offline.ts` stores typed invoice drafts by account. These are dependency boundaries, not a claim that the entire application has been modularized.
+Lint runs with oxlint (`pnpm run lint`, also part of `pnpm run build`); it covers the remaining `.jsx` files that TypeScript does not check, including undefined components. Older screens in `features/` are still JavaScript until they are rebuilt.
 
 ## A complete typed workflow
 
@@ -34,4 +41,4 @@ Suggestion entries form a discriminated union: a `lines` entry carries line item
 
 ## Remaining tradeoffs
 
-`main.jsx` still coordinates navigation and contains the account and tax screens. The editor is isolated but still large; template management and document loading could become focused hooks in a subsequent change. The session hook remains JavaScript. There is one browser API client rather than a multi-instance dependency-injection system. The public UI remains Spanish because it serves a Spanish-speaking user; English documentation supports technical evaluation.
+Several screens in `features/` are still JavaScript with their original markup. The editor is isolated but still large; template management and document loading could become focused hooks in a subsequent change. There is one browser API client rather than a multi-instance dependency-injection system. The public UI remains Spanish because it serves a Spanish-speaking user; English documentation supports technical evaluation.

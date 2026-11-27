@@ -1,4 +1,4 @@
-import { api } from "./lib/api";
+import { api } from "../../lib/api";
 import React, { useEffect, useState } from 'react';
 
 export default function ReportSharing({ year, quarter }) {

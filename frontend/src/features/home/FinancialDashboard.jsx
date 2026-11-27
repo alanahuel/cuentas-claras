@@ -1,7 +1,8 @@
+import { api } from "../../lib/api";
+import { money, cents } from "../../lib/format";
 import React, { useEffect, useRef, useState } from "react";
 
 const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-const money = value => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(value / 100);
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
 const series = {
   activity: [["income", "Ingresos", "income"], ["expenses", "Gastos", "expenses"]],
@@ -58,7 +59,7 @@ function AnnualChart({ rows, year, quarter }) {
   </section>;
 }
 
-function Payments({ rows, year, quarter, api, reload, online, disclosure }) {
+function Payments({ rows, year, quarter, reload, online, disclosure }) {
   const [month, setMonth] = useState(quarter * 3);
   const [values, setValues] = useState({ vat: "", irpf: "", other: "" });
   const [busy, setBusy] = useState(false);
@@ -72,7 +73,7 @@ function Payments({ rows, year, quarter, api, reload, online, disclosure }) {
   async function save(event) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
-      const body = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, Math.round(Number(value) * 100)]));
+      const body = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, cents(value)]));
       await api(`/tax-payments/${year}/${month}`, { method: "PUT", body: JSON.stringify(body) });
       await reload();
       setNotice(`Pagos de ${months[month - 1].toLowerCase()} guardados.`);
@@ -94,7 +95,7 @@ function Payments({ rows, year, quarter, api, reload, online, disclosure }) {
   </details>;
 }
 
-export default function FinancialDashboard({ summary, year, quarter, api, reload, online, children }) {
+export default function FinancialDashboard({ summary, year, quarter, reload, online, children }) {
   const [scope, setScope] = useState("quarter");
   const disclosure = useRef(null);
   const rows = summary.months;
@@ -113,6 +114,6 @@ export default function FinancialDashboard({ summary, year, quarter, api, reload
       <p className="financial-note">Solo documentos revisados, por fecha de factura. El beneficio no incluye ajustes fiscales ni mide el saldo del banco. Los impuestos pagados son la suma de IVA, IRPF y otros pagos que registres.</p>
     </section>
     <div className="overview financial-overview"><AnnualChart rows={rows} year={year} quarter={quarter} />{children}</div>
-    <Payments key={`${year}-${quarter}`} rows={rows} year={year} quarter={quarter} api={api} reload={reload} online={online} disclosure={disclosure} />
+    <Payments key={`${year}-${quarter}`} rows={rows} year={year} quarter={quarter} reload={reload} online={online} disclosure={disclosure} />
   </>;
 }

@@ -24,6 +24,6 @@ test('visible signup and protected account deletion', async ({page}) => {
  await page.locator('.delete-account').screenshot({path:'../.impeccable/review/delete-mobile.png'});
  page.on('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Eliminar cuenta definitivamente',exact:true}).click();
- await expect(page.getByLabel('Repite la contraseña',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Crear una cuenta',exact:true})).toBeVisible();
  const me=await page.request.get('/api/me'); expect(me.status()).toBe(401);
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, Upload, FileText, LoaderCircle, X, Plus, Trash2, Check } from "lucide-react";
 import { api, errorMessage } from "../lib/api";
-import { money, decimal, cents, today } from "../lib/format";
+import { money, decimal, cents, centsOrZero, percentage, today } from "../lib/format";
 import { Button, Field, ErrorBox } from "../components/ui";
 import { saveDraft } from "../offline";
 import { documentFieldLabels, documentSuggestions, mergeDocumentSuggestions, suggestionKeys, suggestionEntries } from "./documentAutofill";
@@ -266,10 +266,10 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
     );
   const totals = form.lines.reduce(
     (t, l) => {
-      const base = Number(l.base || 0) * 100;
+      const base = centsOrZero(l.base);
       return {
         base: t.base + base,
-        vat: t.vat + Math.round((base * l.vat_rate) / 100),
+        vat: t.vat + percentage(base, l.vat_rate),
       };
     },
     { base: 0, vat: 0 },
@@ -791,7 +791,7 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
                   {money(
                     totals.base +
                       totals.vat -
-                      Number(form.withholding || 0) * 100,
+                      centsOrZero(form.withholding),
                   )}
                 </dd>
               </div>

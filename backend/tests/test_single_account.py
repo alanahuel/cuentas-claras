@@ -118,3 +118,20 @@ def test_offline_drafts_from_older_clients_still_sync_and_confirm(tmp_path, monk
     confirmed = c.put(f"/api/invoices/{saved.json()['id']}", json={**body, "status": "confirmed", "version": saved.json()["version"]})
     assert confirmed.status_code == 200 and confirmed.json()["status"] == "confirmed"
     assert c.post("/api/invoices", json={**body, "request_id": str(uuid.uuid4()), "review_action": "submit"}).status_code == 422
+
+
+def test_client_routes_serve_the_app_but_api_and_assets_stay_404(tmp_path, monkeypatch):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><div id=root></div>")
+    (dist / "assets" / "app.js").write_text("console.log(1)")
+    monkeypatch.setenv("FRONTEND_DIR", str(dist))
+    main = load(tmp_path / "data", monkeypatch)
+    c = TestClient(main.app)
+    for route in ("/", "/facturas", "/facturas/pendientes", "/impuestos", "/cuenta/informacion"):
+        r = c.get(route)
+        assert r.status_code == 200 and "id=root" in r.text, route
+        assert r.headers["cache-control"] == "no-store" or route != "/"
+    assert c.get("/assets/app.js").status_code == 200
+    assert c.get("/assets/missing.js").status_code == 404
+    assert c.get("/api/does-not-exist").status_code == 404
