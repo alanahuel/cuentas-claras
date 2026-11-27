@@ -33,6 +33,8 @@ jobs:
         run: |
           export DATA_DIR="$RUNNER_TEMP/portfolio-cuentas-e2e"
           export APP_ORIGIN=http://127.0.0.1:8000
+          # The portfolio suite registers more than the production limit of 10 accounts per hour.
+          export REGISTRATIONS_PER_HOUR=100
           backend/.venv/bin/python scripts/seed-test.py
           cd backend
           ./.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/cuentas-server.log" 2>&1 &

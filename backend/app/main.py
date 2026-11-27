@@ -19,6 +19,8 @@ DATA.mkdir(parents=True, exist_ok=True, mode=0o700)
 DB = DATA / "accounts.sqlite"
 SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 ORIGIN = os.getenv("APP_ORIGIN", "http://localhost:8000").rstrip("/")
+# Accounts per connection and hour. Isolated browser test servers raise it.
+REGISTRATIONS_PER_HOUR = int(os.getenv("REGISTRATIONS_PER_HOUR", "10"))
 passwords = PasswordHasher()
 DUMMY_HASH = passwords.hash(secrets.token_urlsafe(24))
 app = FastAPI(title="Cuentas", docs_url=None, redoc_url=None)
@@ -298,7 +300,7 @@ def register(body: Registration, request: Request, response: Response):
         attempt = con.execute(
             "SELECT count FROM attempts WHERE key=?", (key,)
         ).fetchone()
-        if attempt and attempt["count"] >= 10:
+        if attempt and attempt["count"] >= REGISTRATIONS_PER_HOUR:
             raise HTTPException(
                 429,
                 "Se ha alcanzado el límite de registros. Inténtalo dentro de una hora.",
