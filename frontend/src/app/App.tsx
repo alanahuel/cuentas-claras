@@ -36,8 +36,8 @@ export default function App() {
       <Routes>
         <Route element={<AppShell onLogout={logout} />}>
           <Route index element={<HomePage />} />
-          <Route path={paths.invoices} element={<Legacy><InvoicesPage /></Legacy>} />
-          <Route path={paths.pending} element={<Legacy><PendingPage /></Legacy>} />
+          <Route path={paths.invoices} element={<InvoicesPage />} />
+          <Route path={paths.pending} element={<PendingPage />} />
           <Route path={paths.tax} element={<Legacy><TaxPage /></Legacy>} />
           <Route path={paths.account} element={<Legacy><AccountPage /></Legacy>} />
           <Route path={paths.information} element={<Legacy><InformationPage /></Legacy>} />

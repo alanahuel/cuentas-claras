@@ -1,6 +1,6 @@
 # Design system
 
-The interface is being rebuilt mobile first with **Tailwind CSS v4** and **shadcn/ui** (Radix, "Nova" preset) on Vite. The overview (`/`) and the app shell are rebuilt; the other screens still use the previous stylesheet until they are migrated.
+The interface is being rebuilt mobile first with **Tailwind CSS v4** and **shadcn/ui** (Radix, "Nova" preset) on Vite. The app shell, the overview, invoices and the invoice editor are rebuilt; the remaining screens still use the previous stylesheet until they are migrated.
 
 ## Principles
 
@@ -34,7 +34,9 @@ Typography is DM Sans. `--radius` is 0.75rem.
   - `primitives.tsx`: `Money`, `Stat`, `SectionHeader`, `Notice` (info, warning, offline, error), `EmptyState`.
   - `MoneyInput.tsx`, `PeriodPicker.tsx` (the "T3 · 2026" chip: quarter buttons and a year stepper instead of a free-typed year).
   - `Sheet.tsx`: bottom sheet on phones, centred panel from `sm`.
-- `features/invoices/RecordList.tsx` — tappable rows for records, used on the overview and meant to replace the old table.
+- `components/app/FormField.tsx`: label, control and hint wired with `id`/`aria-describedby`; `selectClass` styles native selects like inputs.
+- `features/invoices/RecordList.tsx` — tappable rows for records (accessible name = counterparty, the rest as description), optionally grouped by month.
+- `features/handoff/HandoffCard.tsx` — card for each thing handed to the accountant (quarter folder, report, original checks).
 
 Add shadcn components with `pnpm dlx shadcn@latest add <name>` from `frontend/` (never `npx`).
 
@@ -57,8 +59,8 @@ Popover and inline `style` set through React (CSSOM) are not affected.
 | --- | --- |
 | App shell (navigation, period, account menu, notices) | rebuilt |
 | Overview `/` | rebuilt |
-| Invoices `/facturas`, pending `/facturas/pendientes` | previous stylesheet |
-| Invoice editor | previous stylesheet |
+| Invoices `/facturas`, pending `/facturas/pendientes` (records grouped by month, filters with counts, hand-off section) | rebuilt |
+| Invoice editor (full screen on phones, original on the left from `lg`) | rebuilt |
 | Tax `/impuestos` | previous stylesheet |
 | Account `/cuenta`, information `/cuenta/informacion` | previous stylesheet |
 | Access (login/registration) | previous stylesheet |

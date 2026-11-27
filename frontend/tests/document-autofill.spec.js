@@ -35,12 +35,12 @@ test('automatic AI autofill, classification, cached reopening and delete unregis
   await expect(page.getByLabel('Cliente',{exact:true})).toHaveValue('Cliente Ejemplo SL');
   await page.getByLabel('Cliente',{exact:true}).fill('Cliente corregido');
   await page.getByLabel('Base imponible (€)',{exact:true}).first().fill('120.00');
-  await page.locator('.extraction-review summary').click();
+  await page.getByTestId('extraction-review').locator('summary').click();
   await page.getByRole('button',{name:'Aplicar propuesta: Número de factura',exact:true}).click();
   await expect(page.getByLabel('Número de factura',{exact:true})).toHaveValue('IA-123');
   for (const [width,height] of [[1440,1000],[390,844]]) {
     await page.setViewportSize({width,height});
-    await page.locator('.document-classification').scrollIntoViewIfNeeded();
+    await page.getByTestId('document-classification').scrollIntoViewIfNeeded();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
     await page.screenshot({path:`../.impeccable/review/auto-reading-${width}.png`,fullPage:false});
   }
@@ -53,7 +53,7 @@ test('automatic AI autofill, classification, cached reopening and delete unregis
   await page.getByRole('button',{name:'Cerrar revisión',exact:true}).click();
   for (const [width,height] of [[1440,1000],[390,844]]) {
     await page.setViewportSize({width,height});
-    await page.locator('.unattached').scrollIntoViewIfNeeded();
+    await page.getByTestId('unattached').scrollIntoViewIfNeeded();
     await page.screenshot({path:`../.impeccable/review/unattached-delete-${width}.png`,fullPage:true});
   }
   await page.getByRole('button',{name:'Eliminar autofill-invoice.pdf',exact:true}).click();

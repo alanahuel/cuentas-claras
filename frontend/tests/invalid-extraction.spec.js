@@ -8,7 +8,7 @@ test('invalid extraction leaves manual fields intact and allows retry', async ({
   await page.getByRole('button',{name:'Añadir documento',exact:true}).click();
   await page.getByLabel('Número de factura',{exact:true}).fill('MY-CORRECTION');
   await page.locator('input[type=file]').last().setInputFiles('tests/fixtures/autofill-invoice.pdf');
-  await expect(page.locator('.analysis-status')).toContainText('No se ha completado');
+  await expect(page.getByTestId('analysis-status')).toContainText('No se ha completado');
   await expect(page.getByRole('alert')).toContainText('Tus cambios se conservan');
   await expect(page.getByLabel('Número de factura',{exact:true})).toHaveValue('MY-CORRECTION');
   await expect(page.locator('input[type=file]').last()).toBeEnabled();
