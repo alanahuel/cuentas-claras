@@ -13,9 +13,9 @@ The frontend is organized by responsibility:
 - `auth/useSession.ts` owns restoration, the signed-in user, sign-in, sign-out and expiry. A generation counter prevents a stale restoration response from overwriting a newer session.
 - `invoices/InvoiceEditor.tsx` owns the invoice form, original preview, extraction, manual review and submission.
 
-Styling uses Tailwind CSS v4 and shadcn/ui; see [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) for tokens, components, the CSP rule for dialogs and how the previous stylesheet coexists until every screen is rebuilt.
+Styling uses Tailwind CSS v4 and shadcn/ui; see [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) for tokens, components and the CSP rule for dialogs.
 
-Lint runs with oxlint (`pnpm run lint`, also part of `pnpm run build`); it covers the remaining `.jsx` files that TypeScript does not check, including undefined components. Older screens in `features/` are still JavaScript until they are rebuilt.
+Lint runs with oxlint (`pnpm run lint`, also part of `pnpm run build`). The whole frontend is TypeScript in strict mode.
 
 ## A complete typed workflow
 
@@ -43,4 +43,4 @@ Suggestion entries form a discriminated union: a `lines` entry carries line item
 
 ## Remaining tradeoffs
 
-Several screens in `features/` are still JavaScript with their original markup. The editor is isolated but still large; template management and document loading could become focused hooks in a subsequent change. There is one browser API client rather than a multi-instance dependency-injection system. The public UI remains Spanish because it serves a Spanish-speaking user; English documentation supports technical evaluation.
+The editor is isolated but still large; template management and document loading could become focused hooks in a subsequent change. There is one browser API client rather than a multi-instance dependency-injection system. The public UI remains Spanish because it serves a Spanish-speaking user; English documentation supports technical evaluation.

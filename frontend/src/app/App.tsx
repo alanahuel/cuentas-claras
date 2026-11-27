@@ -1,8 +1,8 @@
-import type React from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { LoaderCircle } from "lucide-react";
 import Login from "../auth/Login";
 import { useSession } from "../auth/useSession";
+import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { LedgerProvider } from "./ledger";
 import AppShell from "./AppShell";
 import { paths } from "./routes";
@@ -13,20 +13,18 @@ import TaxPage from "../pages/TaxPage";
 import AccountPage from "../pages/AccountPage";
 import InformationPage from "../pages/InformationPage";
 
-/** Screens not yet rebuilt keep the previous stylesheet, scoped to this wrapper. */
-function Legacy({ children }: { children: React.ReactNode }) {
-  return <div className="legacy flex flex-col gap-6">{children}</div>;
-}
-
 export default function App() {
   const { user, setUser, loading, signIn, signOut, endSession } = useSession({});
+  const online = useOnlineStatus();
   if (loading)
     return (
-      <div className="loading" role="status">
-        <LoaderCircle className="spin" aria-hidden="true" /> Abriendo tu espacio…
+      <div role="status" className="grid min-h-dvh place-items-center bg-background text-muted-foreground">
+        <span className="flex items-center gap-2.5">
+          <LoaderCircle className="size-5 animate-spin text-primary" aria-hidden="true" /> Abriendo tu espacio…
+        </span>
       </div>
     );
-  if (!user) return <Login onLogin={signIn} online={navigator.onLine} />;
+  if (!user) return <Login onLogin={signIn} online={online} />;
   const account = user;
   // Errors propagate to the shell, which shows them without leaving the app.
   const logout = () => signOut(account.id);
@@ -38,9 +36,9 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path={paths.invoices} element={<InvoicesPage />} />
           <Route path={paths.pending} element={<PendingPage />} />
-          <Route path={paths.tax} element={<Legacy><TaxPage /></Legacy>} />
-          <Route path={paths.account} element={<Legacy><AccountPage /></Legacy>} />
-          <Route path={paths.information} element={<Legacy><InformationPage /></Legacy>} />
+          <Route path={paths.tax} element={<TaxPage />} />
+          <Route path={paths.account} element={<AccountPage />} />
+          <Route path={paths.information} element={<InformationPage />} />
           <Route path="*" element={<Navigate to={paths.home} replace />} />
         </Route>
       </Routes>

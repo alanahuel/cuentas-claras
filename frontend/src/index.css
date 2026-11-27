@@ -1,10 +1,6 @@
-/* Layer order: Tailwind preflight, then the legacy stylesheet (screens not yet
-   rebuilt), then components and utilities so new classes always win. */
-@layer theme, base, legacy, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "./styles.css" layer(legacy);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -110,6 +106,31 @@
   select,
   textarea {
     font-size: max(16px, 1em);
+  }
+  /* Native selects keep the platform picker on phones; draw a consistent arrow. */
+  select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23284c40' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 16px;
+    background-repeat: no-repeat;
+  }
+  /* Visible keyboard focus for links, summaries and native controls; shadcn
+     components draw their own ring. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  ::selection {
+    background: #d0dfc9;
+    color: #182d24;
   }
 }
 

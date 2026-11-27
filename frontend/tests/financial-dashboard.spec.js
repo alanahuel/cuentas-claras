@@ -64,7 +64,7 @@ test('annual dashboard, payment records and contextual fiscal guidance', async (
   await expect(page.getByText(/No basta con facturar poco/)).toBeVisible();
   await page.getByRole('combobox', { name: 'Régimen de IVA', exact: true }).selectOption('general');
   await page.getByRole('combobox', { name: 'Obligación de presentar Modelo 130', exact: true }).selectOption('yes');
-  await expect(page.locator('.fiscal-readiness')).toContainText('Disponible · directa simplificada, apartado I');
+  await expect(page.getByTestId('fiscal-readiness')).toContainText('Disponible · directa simplificada, apartado I');
   await page.getByText('¿Cuándo puede aplicarse la excepción del 70 %?', { exact: true }).click();
   await expect(page.getByText(/7.000 € de ingresos sujetos a retención/)).toBeVisible();
   await page.screenshot({ path: '../.impeccable/review/profile-mobile.png', fullPage: true });

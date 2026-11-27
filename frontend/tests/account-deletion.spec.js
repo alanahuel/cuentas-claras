@@ -21,7 +21,7 @@ test('visible signup and protected account deletion', async ({page}) => {
  await expect(page.getByText('La contraseña actual no es correcta.',{exact:true})).toBeVisible();
  await page.getByLabel('Contraseña para eliminar la cuenta',{exact:true}).fill('registration-local-test');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
- await page.locator('.delete-account').screenshot({path:'../.impeccable/review/delete-mobile.png'});
+ await page.getByTestId('delete-account').screenshot({path:'../.impeccable/review/delete-mobile.png'});
  page.on('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Eliminar cuenta definitivamente',exact:true}).click();
  await expect(page.getByRole('button',{name:'Crear una cuenta',exact:true})).toBeVisible();

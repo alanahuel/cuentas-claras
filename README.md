@@ -55,7 +55,7 @@ Upload [`autofill-invoice.pdf`](frontend/tests/fixtures/autofill-invoice.pdf) to
 | Responsibility | Implementation |
 | --- | --- |
 | HTTP boundary | [`lib/api.ts`](frontend/src/lib/api.ts): CSRF header, multipart requests, normalized errors and session-expiry notification. |
-| Session lifecycle | [`auth/useSession.js`](frontend/src/auth/useSession.js): restoration, sign-in, sign-out and expiry. [`Login.jsx`](frontend/src/auth/Login.jsx) owns the access form. |
+| Session lifecycle | [`auth/useSession.ts`](frontend/src/auth/useSession.ts): restoration, sign-in, sign-out and expiry. [`Login.tsx`](frontend/src/auth/Login.tsx) owns the access form. |
 | Invoice workflow | [`InvoiceEditor.tsx`](frontend/src/invoices/InvoiceEditor.tsx): typed state, original preview, manual review and serialization. |
 | Extraction contracts | [`types.ts`](frontend/src/invoices/types.ts): separate API/form models and runtime validation with Zod. |
 | Suggestion merging | [`documentAutofill.ts`](frontend/src/invoices/documentAutofill.ts): partial proposals, protected fields and typed suggestion rendering. |
@@ -118,6 +118,6 @@ Development has used AI assistance. Codex assisted with the public repository, d
 
 This records existing documents and provides estimates; it does not issue certified invoices or submit tax returns. OCR requires human review. Optional AI sends originals to the configured provider. Offline support is limited to drafts, and the application has no 2FA or email recovery.
 
-`main.jsx` still contains older screens and navigation; the editor is isolated but remains substantial. The backend also needs further modularization. Next steps include extracting remaining screens, accessibility testing and measuring time saved with users. No unmeasured usability outcomes are claimed.
+The frontend is TypeScript with routes, a shared ledger context and a mobile-first Tailwind/shadcn design system ([DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)); the editor remains substantial. The backend also needs further modularization. Next steps include splitting the bundle per screen, accessibility testing and measuring time saved with users. No unmeasured usability outcomes are claimed.
 
 The public repository excludes family data, credentials, private history and the original server configuration. Additional [functional reference](docs/FUNCIONALIDAD.md), [scope](docs/ALCANCE.md) and [deployment notes](docs/OPERACION.md) are available in Spanish.
