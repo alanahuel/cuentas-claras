@@ -28,19 +28,18 @@ function AnnualChart({ rows, year, quarter }) {
     </div>
     <div className="chart-legend">{keys.map(([key, label, color]) => <span key={key}><i className={`chart-key ${color}`} />{label}</span>)}</div>
     {!hasRecords && <p className="chart-empty">{view === "taxes" ? "Aún no has registrado pagos de impuestos este año." : "Tu evolución aparecerá al confirmar documentos de este año."}</p>}
-    <svg className="annual-plot" viewBox="0 0 620 242" role="img" aria-label={`${view === "activity" ? "Ingresos y gastos" : view === "profit" ? "Beneficio antes de impuestos" : "Pagos de impuestos registrados"} por mes de ${year}. Importes exactos en el detalle y en la tabla inferior.`}>
+    <svg className="annual-plot" viewBox="0 0 620 216" role="img" aria-label={`${view === "activity" ? "Ingresos y gastos" : view === "profit" ? "Beneficio antes de impuestos" : "Pagos de impuestos registrados"} por mes de ${year}. Importes exactos en el detalle y en la tabla inferior.`}>
       {[low, (high + low) / 2, high].map((value, index) => <g key={index}>
         <line x1="55" x2="606" y1={y(value)} y2={y(value)} className="chart-grid" />
         <text x="49" y={y(value) + 4} textAnchor="end">{new Intl.NumberFormat("es-ES", { notation: "compact", maximumFractionDigits: 1 }).format(value / 100)} €</text>
       </g>)}
       {low < 0 && <line x1="55" x2="606" y1={y(0)} y2={y(0)} className="chart-zero" />}
-      <rect x={x(selected) - 20} y="18" width="40" height="191" className="chart-selection" />
+      <rect x={x(selected) - 20} y="18" width="40" height="190" className="chart-selection" />
       {view === "profit" && <polyline points={rows.map((r, i) => `${x(i)},${y(r.profit)}`).join(" ")} className="profit-line" />}
       {rows.map((r, i) => <g key={r.month}>
         {keys.map(([key, , color], k) => view === "profit"
           ? <circle key={key} cx={x(i)} cy={y(r[key])} r="3.5" className="profit-dot" />
           : <rect key={key} x={x(i) + (keys.length === 2 ? k * 14 - 13 : -8)} y={Math.min(y(0), y(r[key]))} width={keys.length === 2 ? 11 : 16} height={Math.abs(y(r[key]) - y(0))} rx="2" className={`chart-bar ${color}`} />)}
-        <text x={x(i)} y="229" textAnchor="middle">{months[i].slice(0, 3)}</text>
       </g>)}
     </svg>
     <div className="chart-months" role="group" aria-label="Consultar un mes">

@@ -105,24 +105,28 @@ export default function InvoiceChecks({ api, items, online, onEdit, scopedUrl, o
     return { item, result };
   });
   const issues = rows.filter(({ result }) => !['matched', 'unchecked'].includes(result.status));
+  const withoutOriginal = rows.filter(({ result }) => result.status === 'no_document').length;
+  const toReview = issues.length - withoutOriginal;
+  const matched = rows.filter(r => r.result.status === 'matched').length;
   const unchecked = rows.filter(({ result }) => ['unchecked', 'outdated', 'error'].includes(result.status)).length;
   const visible = showAll ? rows : issues;
   const correctable = rows.filter(({ result }) => result.status === 'differences' && result.check_id && result.correctable_fields?.length);
   return <section className="invoice-checks" aria-labelledby="invoice-checks-title">
-    <h2 id="invoice-checks-title">Comprobar facturas con sus originales</h2>
+    <h3 id="invoice-checks-title">Comprobar registros con sus originales</h3>
+    <p className="check-intro">Una lectura independiente con IA contrasta fecha, número, tercero, bases, IVA, retención y total de todos tus registros.</p>
     <div className="packet-actions">
       <button className="button primary" disabled={busy || loading || !online || !items.length} onClick={() => run()}>{busy && !correcting ? 'Comprobando originales…' : 'Comprobar todas las facturas'}</button>
       {(correctable.length > 0 || correcting) && <button className="button" disabled={busy || loading || !online || !correctable.length} onClick={() => correct(correctable)}>{correcting ? 'Corrigiendo discrepancias…' : `Corregir todas las discrepancias (${correctable.length})`}</button>}
       {busy && <button className="button" onClick={() => { stopped.current = true; setProgress('Se detendrá al terminar el registro actual.'); }}>Detener después de esta factura</button>}
     </div>
     {!online && <p>Conéctate a internet para comprobar los originales.</p>}
-    <p role="status" aria-live="polite">{loading ? 'Cargando comprobaciones guardadas…' : progress || `${rows.filter(r => r.result.status === 'matched').length} sin diferencias · ${issues.length} para revisar · ${unchecked} pendientes de comprobar o repetir`}</p>
+    <p className="check-summary" role="status" aria-live="polite">{loading ? 'Cargando comprobaciones guardadas…' : progress || [`${matched} sin diferencias`, `${toReview} para revisar`, ...(withoutOriginal ? [`${withoutOriginal} sin original`] : []), `${unchecked} pendientes de comprobar o repetir`].join(' · ')}</p>
     {error && <p className="error" role="alert">{error}</p>}
     {items.length > 0 && <details className="check-details" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}>
-      <summary>Ver resultados · {issues.length} para revisar{unchecked > 0 ? ` · ${unchecked} pendientes` : ''}</summary>
+      <summary>Ver resultados · {toReview} para revisar{withoutOriginal > 0 ? ` · ${withoutOriginal} sin original` : ''}{unchecked > 0 ? ` · ${unchecked} pendientes` : ''}</summary>
     {!loading && items.length > 0 && <label className="check-toggle"><input type="checkbox" checked={showAll} onChange={e => setShowAll(e.target.checked)} /> Mostrar también coincidencias y pendientes</label>}
     <ul className="check-results">{visible.slice(0, visibleCount).map(({ item, result }) => <li key={item.id}>
-      <div className="check-heading"><h3>{item.number || 'Sin número'} · {item.party || 'Sin tercero'}</h3><span>{labels[result.status]}</span></div>
+      <div className="check-heading"><h4>{item.number || 'Sin número'} · {item.party || 'Sin tercero'}</h4><span>{labels[result.status]}</span></div>
       <p>Fecha registrada: {display(item.date, 'date')}{result.checked_at ? ` · Comprobado: ${new Date(result.checked_at * 1000).toLocaleString('es-ES')}` : ''}</p>
       {result.period_change && result.status !== 'outdated' && <p className="check-period">Posible cambio de trimestre: {result.period_change.recorded} → {result.period_change.detected}. Comprueba la fecha de emisión en el original.</p>}
       {result.status !== 'outdated' && result.differences?.length > 0 && <dl className="check-differences">{result.differences.map(d => <div key={d.field}><dt>{d.label}</dt><dd><span>Registrado: {display(d.recorded, d.field)}</span><span>Original según IA: {display(d.detected, d.field)}</span></dd></div>)}</dl>}

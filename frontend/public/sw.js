@@ -1,4 +1,4 @@
-const CACHE = "cuentas-shell-v19";
+const CACHE = "cuentas-shell-v20";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches

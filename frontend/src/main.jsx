@@ -249,7 +249,7 @@ function App() {
     workbench: "Mesa de gestoría",
     dossier: `Expediente de ${user.name}`,
     requests: user.delegated ? "Solicitudes al cliente" : "Solicitudes de tu gestoría",
-    agency: "Gestoría y accesos",
+    agency: advisorMode ? "Clientes y equipo" : "Gestoría y accesos",
     pending: "Documentos pendientes",
     home: "Tu trimestre, en orden.",
     invoices: "Facturas y gastos",
@@ -274,29 +274,31 @@ function App() {
         </a>
         <nav ref={navigation} aria-label="Navegación principal">
           {(inAdvisorArea ? [
-            ["workbench", LayoutDashboard, "Mesa de gestoría"],
-            ["agency", Settings, "Clientes y equipo"],
-            ["chat", MessageCircle, "Mensajes"],
-            ["assistant", Info, "Ayuda con IA"],
+            ["workbench", LayoutDashboard, "Mesa de gestoría", "Mesa"],
+            ["agency", Settings, "Clientes y equipo", "Clientes"],
+            ["chat", MessageCircle, "Mensajes", "Mensajes"],
+            ["assistant", Info, "Ayuda con IA", "Ayuda"],
           ] : [
-            ["home", LayoutDashboard, "Vista general"],
-            ["invoices", Files, "Facturas y gastos"],
-            ["tax", ChartNoAxesCombined, "Resumen fiscal"],
-            ["requests", FileText, "Mi gestoría"],
-            ["chat", MessageCircle, "Mensajes"],
-            ["assistant", Info, "Ayuda con IA"],
-          ]).filter(([key]) => key !== "chat" || hasMessaging).map(([key, Icon, label]) => (
+            ["home", LayoutDashboard, "Vista general", "Inicio"],
+            ["invoices", Files, "Facturas y gastos", "Facturas"],
+            ["tax", ChartNoAxesCombined, "Resumen fiscal", "Impuestos"],
+            ["requests", FileText, "Mi gestoría", "Gestoría"],
+            ["chat", MessageCircle, "Mensajes", "Mensajes"],
+            ["assistant", Info, "Ayuda con IA", "Ayuda"],
+          ]).filter(([key]) => key !== "chat" || hasMessaging).map(([key, Icon, label, short]) => (
             <button
               key={key}
               data-page={key}
               aria-current={page === key || (key === "agency" && user.delegated) || (key === "invoices" && page === "pending") ? "page" : undefined}
+              aria-describedby={(key === "chat" && unreadChat > 0) || (key === "invoices" && summary?.pending > 0) ? `nav-count-${key}` : undefined}
               onClick={() => key === "chat" ? openChat() : ["workbench", "agency", "assistant"].includes(key) ? switchWorkspace("", key) : setPage(key)}
             >
-              <Icon size={19} />
-              <span>{label}</span>
-              {key === "chat" && unreadChat > 0 && <b aria-label={`${unreadChat} mensajes sin leer`}>{unreadChat}</b>}
+              <Icon size={19} aria-hidden="true" />
+              <span className="nav-label">{label}</span>
+              <span className="nav-short" aria-hidden="true">{short}</span>
+              {key === "chat" && unreadChat > 0 && <><b aria-hidden="true">{unreadChat}</b><span id="nav-count-chat" hidden>{unreadChat} mensajes sin leer</span></>}
               {key === "invoices" && summary?.pending > 0 && (
-                <b>{summary.pending}</b>
+                <><b aria-hidden="true" title={`${summary.pending} por revisar`}>{summary.pending}</b><span id="nav-count-invoices" hidden>{summary.pending} por revisar</span></>
               )}
             </button>
           ))}
@@ -311,17 +313,17 @@ function App() {
       <main>
         {(spaces.agency || spaces.memberships?.length || user.delegated) && (
           <div className="workspace-bar advisor-context">
-            <div><strong>{page === "chat" ? "Mensajes privados" : user.delegated ? `Expediente · ${user.name}` : ["workbench", "agency"].includes(page) ? spaces.agency || "Equipo de gestoría" : "Mi actividad de autónomo"}</strong><span>{user.delegated ? `Gestor: ${actor?.name}. Las acciones se registran a tu nombre.` : `Sesión de ${actor?.name}`}</span></div>
+            <div><strong>{page === "chat" ? "Mensajes privados" : user.delegated ? `Expediente · ${user.name}` : ["workbench", "agency"].includes(page) ? spaces.agency || "Equipo de gestoría" : "Mi actividad de autónomo"}</strong><span>{user.delegated ? `Gestor: ${actor?.name}. Las acciones se registran a tu nombre.` : page === "chat" ? `Sesión de ${actor?.name}` : ["workbench", "agency"].includes(page) ? "Trabajo con tus clientes" : `Sesión de ${actor?.name}`}</span></div>
             <Button disabled={busy || !!editor} onClick={() => switchWorkspace("", user.delegated || ["workbench", "agency"].includes(page) ? "home" : "workbench")}>{user.delegated || ["workbench", "agency"].includes(page) ? "Mi actividad personal" : "Ir a la gestoría"}</Button>
           </div>
         )}
         <header className="topbar">
-          <span>
-            {page === "chat" ? "Mi bandeja" : ["agency", "workbench"].includes(page) ? spaces.agency || "Gestoría" : user.delegated ? user.name : "Mi actividad"} <ChevronRight size={14} />{" "}
-            {page === "home" ? "Vista general" : titles[page]}
+          <span className="breadcrumb">
+            {page === "chat" ? "Mi bandeja" : ["agency", "workbench"].includes(page) ? spaces.agency || "Gestoría" : user.delegated ? user.name : "Mi actividad"} <ChevronRight size={14} aria-hidden="true" />{" "}
+            {page === "home" ? "Vista general" : user.delegated ? { dossier: "Resumen", invoices: "Documentos", pending: "Documentos pendientes", tax: "Preparación fiscal", settings: "Perfil fiscal", requests: "Solicitudes" }[page] || titles[page] : titles[page]}
           </span>
           <div className="topbar-actions">
-            <div className="period" hidden={["agency", "pending", "workbench", "requests", "chat", "assistant"].includes(page)}>
+            <div className="period" hidden={["agency", "pending", "workbench", "requests", "chat", "assistant", "settings", "information"].includes(page)}>
               <label className="sr-only" htmlFor="quarter">
                 Trimestre
               </label>
@@ -369,7 +371,7 @@ function App() {
           {queue.length > 0 && (
             <div className="banner">
               <span>
-                {queue.length} borrador(es) guardados en este dispositivo.
+                {queue.length === 1 ? "1 borrador guardado" : `${queue.length} borradores guardados`} en este dispositivo.
               </span>
               <Button disabled={!online || busy} onClick={sync}>
                 Sincronizar
@@ -377,7 +379,7 @@ function App() {
             </div>
           )}
           <ErrorBox message={error} />
-          {page === "home" && invoices.some((i) => i.review_state === "changes_requested") && <div className="banner"><span>Tu gestoría ha pedido cambios en {invoices.filter((i) => i.review_state === "changes_requested").length} documento(s).</span><Button onClick={() => setPage("pending")}>Ver cambios solicitados</Button></div>}
+          {page === "home" && invoices.some((i) => i.review_state === "changes_requested") && <div className="banner"><span>Tu gestoría ha pedido cambios en {invoices.filter((i) => i.review_state === "changes_requested").length === 1 ? "1 documento" : `${invoices.filter((i) => i.review_state === "changes_requested").length} documentos`}.</span><Button onClick={() => setPage("pending")}>Ver cambios solicitados</Button></div>}
           {page === "home" && actor?.account_scope === "agency_client" && <p className="banner">Tu acceso está vinculado a la gestoría. Puedes compartir documentos y hablar con tu gestor desde Mensajes.</p>}
           {page === "home" && !user.delegated && <ServiceRequests api={api} compact onOpen={() => setPage("requests")} />}
           <div className="page-heading">
@@ -425,6 +427,37 @@ function App() {
             summary.year === year &&
             summary.quarter === quarter && (
               <>
+                <section className={`next-step ${summary.pending ? "has-pending" : ""}`} aria-label="Siguiente paso">
+                  <div className="step-icon" aria-hidden="true">
+                    {summary.pending ? <FileText size={24} /> : <Check size={24} />}
+                  </div>
+                  <div>
+                    <h2>
+                      {summary.pending
+                        ? `${summary.pending} ${summary.pending === 1 ? "documento por revisar" : "documentos por revisar"}`
+                        : "Todo revisado"}
+                    </h2>
+                    <p>
+                      {summary.pending
+                        ? "Comprueba los datos extraídos antes de incorporarlos a tus cuentas. Hasta entonces no cuentan en tus impuestos."
+                        : "Sube una foto o un PDF de tu próxima factura y revisa su información desde aquí."}
+                    </p>
+                  </div>
+                  <Button
+                    className={summary.pending ? "primary" : ""}
+                    icon={summary.pending ? undefined : Upload}
+                    iconEnd={summary.pending ? ArrowRight : undefined}
+                    onClick={() =>
+                      summary.pending
+                        ? setPage("pending")
+                        : setEditor({ upload: true })
+                    }
+                  >
+                    {summary.pending
+                      ? "Revisar documentos"
+                      : "Subir una factura"}
+                  </Button>
+                </section>
                 <FinancialDashboard summary={summary} year={year} quarter={quarter} api={api} reload={load} online={online}>
                   <div className="tax-preview">
                     <h2>Previsión de impuestos<span className="tax-period">{quarter}.º trimestre · {year}</span></h2>
@@ -487,36 +520,7 @@ function App() {
                   reload={load}
                   online={online}
                 />
-                <section className="next-step">
-                  <div className="step-icon">
-                    <FileText size={26} />
-                  </div>
-                  <div>
-                    <h2>
-                      {summary.pending
-                        ? `${summary.pending} ${summary.pending === 1 ? "documento por revisar" : "documentos por revisar"}`
-                        : "Un documento menos. Un poco más de orden."}
-                    </h2>
-                    <p>
-                      {summary.pending
-                        ? "Comprueba los datos extraídos antes de incorporarlos a tus cuentas."
-                        : "Sube una foto o un PDF y revisa su información desde aquí."}
-                    </p>
-                  </div>
-                  <Button
-                    icon={summary.pending ? ArrowRight : Upload}
-                    onClick={() =>
-                      summary.pending
-                        ? setPage("invoices")
-                        : setEditor({ upload: true })
-                    }
-                  >
-                    {summary.pending
-                      ? "Revisar documentos"
-                      : "Subir una factura"}
-                  </Button>
-                </section>
-                <section>
+                <section className="recent-records">
                   <div className="section-label">
                     <h2>Últimos movimientos</h2>
                     <button
@@ -545,7 +549,6 @@ function App() {
             <UnattachedDocuments key={`unattached-${user.id}`} items={unattached} api={api} onOpen={d => setEditor({ document_id: d.id, reextract: true })} onDeleted={load} />
           )}
           {page === "pending" && <ReviewQueue items={invoices.filter((i) => i.status === "draft")} onEdit={setEditor} onNew={() => setEditor({})} onInvoices={() => setPage("invoices")} />}
-          {page === "invoices" && <InvoiceChecks key={`invoice-checks-${user.id}`} api={api} scopedUrl={scopedUrl} items={invoices} online={online} onEdit={setEditor} onCorrected={load} />}
           {page === "invoices" && (
             <InvoiceList
               items={period}
@@ -554,6 +557,19 @@ function App() {
               year={year}
               quarter={quarter}
             />
+          )}
+          {page === "invoices" && (
+            <section className="quarter-tools" aria-labelledby="quarter-tools-title">
+              <div className="quarter-tools-heading">
+                <h2 id="quarter-tools-title">Entregar y comprobar · T{quarter} {year}</h2>
+                <p>Prepara la documentación para tu gestoría y contrasta tus registros con los originales.</p>
+              </div>
+              <div className="quarter-tools-grid">
+                <QuarterPacket year={year} quarter={quarter} />
+                <ReportSharing key={`${getWorkspaceId()}-${year}-${quarter}`} api={api} scopedUrl={scopedUrl} year={year} quarter={quarter} />
+              </div>
+              <InvoiceChecks key={`invoice-checks-${user.id}`} api={api} scopedUrl={scopedUrl} items={invoices} online={online} onEdit={setEditor} onCorrected={load} />
+            </section>
           )}
           {page === "tax" &&
             summary &&
@@ -945,9 +961,11 @@ function AgencyPanel({ spaces, refresh, onSelect, actor, activeName, onDeactivat
                       {!c.archived && c.pending + c.unattached > 0 && <Button className="primary" aria-label={`Revisar pendientes de ${c.name}`} disabled={busy} onClick={() => run(() => onSelect(c.id, "pending"))}>Revisar pendientes <ArrowRight size={16} /></Button>}
                       {!!c.can_manage && c.managed === 1 && !c.has_login && !c.archived && <Button disabled={busy} onClick={() => { setAccessClient(c.id); setAccessEmail(""); }}>Dar acceso al cliente</Button>}
                       {!!c.can_manage && c.managed === 1 && (
-                        <Button disabled={busy} onClick={() => { setEditingClient(c.id); setEditedName(c.name); }}>Renombrar</Button>
+                        <button type="button" className="text-button" disabled={busy} onClick={() => { setEditingClient(c.id); setEditedName(c.name); }}>Renombrar</button>
                       )}
-                      {!!c.can_manage && <Button
+                      {!!c.can_manage && <button
+                        type="button"
+                        className="text-button"
                         disabled={busy}
                         onClick={() =>
                           run(async () => {
@@ -966,7 +984,7 @@ function AgencyPanel({ spaces, refresh, onSelect, actor, activeName, onDeactivat
                         }
                       >
                         {c.archived ? "Reactivar" : "Archivar"}
-                      </Button>}
+                      </button>}
                     </div>
                     {accessClient === c.id && <form className="agency-rename" onSubmit={e => { e.preventDefault(); run(async () => { const result = await api(`/agency/clients/${c.id}/activation`, {method:"POST", body:JSON.stringify({email:accessEmail})}); setClientInvitation(result); setAccessClient(null); setNotice("Invitación preparada. Comparte el enlace de activación con el cliente."); }); }}>
                       <Field label={`Correo de acceso de ${c.name}`}><input type="email" required value={accessEmail} onChange={e=>setAccessEmail(e.target.value)}/></Field>
@@ -1035,6 +1053,7 @@ function AgencyPanel({ spaces, refresh, onSelect, actor, activeName, onDeactivat
         </>
       )}
       <section className="settings-form" hidden={section !== "connections"}>
+        <OptionalDisclosure collapsed={hasPortfolio && !spaces.managers.length} summary="Autorizar a otra gestoría en mi actividad personal">
         <h2>Acceso de una gestoría a mi cuenta</h2>
         <p>
           Al autorizar, la gestoría y sus colaboradores asignados podrán consultar y modificar tus facturas, documentos,
@@ -1119,6 +1138,7 @@ function AgencyPanel({ spaces, refresh, onSelect, actor, activeName, onDeactivat
             </li>
           ))}
         </ul>
+        </OptionalDisclosure>
       </section>
       <section className="settings-form" hidden={section !== "settings"}>
         <h2>Historial de {activeName}</h2>
@@ -1146,6 +1166,11 @@ function AgencyPanel({ spaces, refresh, onSelect, actor, activeName, onDeactivat
       </section>
     </div>
   );
+}
+
+function OptionalDisclosure({ collapsed, summary, children }) {
+  if (!collapsed) return children;
+  return <details className="optional-disclosure"><summary>{summary}</summary>{children}</details>;
 }
 
 function TeamPanel({ spaces, refresh, onSelect, actor }) {
@@ -1214,6 +1239,7 @@ function TeamPanel({ spaces, refresh, onSelect, actor }) {
       </>}
     </section>}
     <section className="settings-form">
+      <OptionalDisclosure collapsed={!!spaces.agency && !(spaces.memberships || []).length} summary="Unirme al equipo de otra gestoría">
       <h2>Mis equipos</h2>
       <p>Únete como colaborador con el código que te haya compartido la gestoría. Debes usar el correo al que va dirigida la invitación: {actor.email}.</p>
       <form onSubmit={(e) => {e.preventDefault(); run(async () => setPreview(await api("/team/join", {method:"POST", body: JSON.stringify({code})})));}}>
@@ -1222,6 +1248,7 @@ function TeamPanel({ spaces, refresh, onSelect, actor }) {
       </form>
       {preview && <div className="team-join-preview"><h3>{preview.name}</h3><p>Entrarás como gestor. Solo podrás trabajar con los clientes que te asignen. Unirte no comparte tus propias facturas con la gestoría.</p><Button disabled={busy} className="primary" onClick={() => run(async () => {await api("/team/join", {method:"POST", body:JSON.stringify({code,accept:true})}); setCode(""); setPreview(null); setNotice("Te has unido al equipo. La gestoría ya puede asignarte clientes.");})}>Aceptar y unirme al equipo</Button></div>}
       <ul className="team-members">{(spaces.memberships || []).map((membership) => <li key={membership.id}><div className="team-member-heading"><div><strong>{membership.name}</strong><p>{membership.enabled ? "Gestor · acceso a clientes asignados" : "Gestoría desactivada · acceso suspendido"}</p></div><Button disabled={busy} aria-label={`Salir de ${membership.name}`} onClick={() => {if(window.confirm(`¿Salir de ${membership.name}? Perderás el acceso a sus clientes asignados.`)) run(async () => {await api(`/team/memberships/${membership.id}`, {method:"DELETE"}); if(getWorkspaceId()) await onSelect("", "agency", "Has salido del equipo y vuelto a tu actividad."); setNotice("Has salido del equipo. Tus datos personales se conservan.");});}}>Salir del equipo</Button></div></li>)}</ul>
+      </OptionalDisclosure>
     </section>
   </div>;
 }
@@ -1446,18 +1473,22 @@ function InvoiceTable({ items, onEdit, onNew }) {
         <thead>
           <tr>
             <th>Documento / tercero</th>
-            <th>Fecha</th>
-            <th>Tipo</th>
-            <th>Estado</th>
+            <th className="col-date">Fecha</th>
+            <th className="col-kind">Tipo</th>
+            <th className="col-status">Estado</th>
             <th className="numeric">Total</th>
-            <th>
+            <th className="col-action">
               <span className="sr-only">Acciones</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          {items.map((i) => (
-            <tr key={i.id}>
+          {items.map((i) => {
+            const date = new Date(i.date + "T12:00:00").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
+            const kind = i.kind === "income" ? "Ingreso" : "Gasto";
+            const state = reviewLabels[i.review_state] || (i.status === "draft" ? "Por revisar" : "Revisado");
+            return (
+            <tr key={i.id} className={i.status === "draft" ? "is-draft" : undefined}>
               <td>
                 <button className="row-link" onClick={() => onEdit(i)}>
                   {i.party || "Tercero por completar"}
@@ -1465,34 +1496,32 @@ function InvoiceTable({ items, onEdit, onNew }) {
                 <small>
                   {i.number || "Sin número"} · {i.category}
                 </small>
+                <small className="row-meta">
+                  {date} · <span className={"type " + i.kind}>{kind}</span> · <span className={"status " + i.status}>{state}</span>
+                </small>
               </td>
-              <td>
-                {new Date(i.date + "T12:00:00").toLocaleDateString("es-ES")}
+              <td className="col-date">{date}</td>
+              <td className="col-kind">
+                <span className={"type " + i.kind}>{kind}</span>
               </td>
-              <td>
-                <span className={"type " + i.kind}>
-                  {i.kind === "income" ? "Ingreso" : "Gasto"}
-                </span>
-              </td>
-              <td>
-                <span className={"status " + i.status}>
-                  {reviewLabels[i.review_state] || (i.status === "draft" ? "Por revisar" : "Revisado")}
-                </span>
+              <td className="col-status">
+                <span className={"status " + i.status}>{state}</span>
               </td>
               <td className="numeric">
                 <strong>{money(i.total)}</strong>
               </td>
-              <td>
+              <td className="col-action">
                 <button
                   className="icon-button"
-                  aria-label={`Editar ${i.number || "documento"}`}
+                  aria-label={`Abrir ${i.number || "documento"} · ${i.party || "sin tercero"}`}
                   onClick={() => onEdit(i)}
                 >
                   <ChevronRight size={18} />
                 </button>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -1531,15 +1560,15 @@ function QuarterPacket({ year, quarter }) {
   return (
     <section className="quarter-packet">
       <div>
-        <h3>
-          Tu carpeta para el gestor · T{quarter} {year}
-        </h3>
+        <h3>Carpeta del trimestre</h3>
         <p>
           PDF único con fichas, notas y originales de todos los registros del
           trimestre, incluidos los borradores. El ZIP añade originales y datos
-          completos. No incluye documentos sin asociar ni borradores sin
-          sincronizar.
+          completos.
         </p>
+        <small>
+          No incluye documentos sin asociar ni borradores sin sincronizar.
+        </small>
       </div>
       <div className="packet-actions">
         <Button
@@ -1572,9 +1601,7 @@ function InvoiceList({ items, onEdit, onNew, year, quarter }) {
         .includes(search.toLowerCase()),
   );
   return (
-    <section>
-      <ReportSharing key={`${getWorkspaceId()}-${year}-${quarter}`} api={api} scopedUrl={scopedUrl} year={year} quarter={quarter} />
-      <QuarterPacket year={year} quarter={quarter} />
+    <section className="invoice-list" aria-label={`Registros del ${quarter}.º trimestre de ${year}`}>
       <div className="list-tools">
         <div className="tabs" aria-label="Filtrar documentos">
           {[
@@ -2116,6 +2143,6 @@ createRoot(document.getElementById("root")).render(<App />);
 if ("serviceWorker" in navigator && import.meta.env.PROD)
   window.addEventListener("load", () =>
     navigator.serviceWorker
-      .register("/sw.js?v=19", { updateViaCache: "none" })
+      .register("/sw.js?v=20", { updateViaCache: "none" })
       .catch(() => {}),
   );

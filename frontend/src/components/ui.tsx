@@ -1,9 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-export function Button({ children, icon: Icon, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: LucideIcon }) {
+import { LoaderCircle, type LucideIcon } from "lucide-react";
+export function Button({ children, icon: Icon, iconEnd: IconEnd, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: LucideIcon; iconEnd?: LucideIcon }) {
   return (
     <button className={"button " + className} {...props}>
-      {Icon && <Icon size={18} />} {children}
+      {Icon && <Icon size={18} aria-hidden="true" className={Icon === LoaderCircle ? "spin" : undefined} />}
+      {children}
+      {IconEnd && <IconEnd size={17} aria-hidden="true" />}
     </button>
   );
 }

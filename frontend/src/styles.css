@@ -2142,3 +2142,142 @@ select,
 .check-details > summary, .check-help-details > summary { cursor: pointer; color: var(--green); padding: 8px 0; }
 .check-help-details { font-size: .9rem; }
 .check-help-details[open] > p { margin-top: 12px; }
+
+/* UX audit 2026-11: hierarchy, mobile navigation and responsive records. */
+.nav-short { display: none; }
+.row-meta { display: none; }
+
+/* Next step leads the overview: pending review is the main job. */
+.next-step {
+  margin: 0 0 28px;
+  padding: 20px 22px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.next-step:not(.has-pending) .step-icon { background: #e7efe3; color: #3a6245; }
+.next-step.has-pending { border-color: #e2c9b6; }
+
+/* Fiscal results are the figure people look for on each sheet. */
+.tax-sheet dl .total dd { font-size: 1.3rem; font-weight: 500; letter-spacing: -0.02em; }
+.tax-sheet dl .total { align-items: baseline; }
+
+/* Invoices page: list first, delivery and checks grouped below. */
+.invoice-list { margin-bottom: 8px; }
+.quarter-tools { margin-top: 44px; padding-top: 30px; border-top: 1px solid var(--line); }
+.quarter-tools-heading { margin-bottom: 22px; }
+.quarter-tools-heading p { margin-top: 8px; color: var(--muted); font-size: .86rem; }
+.quarter-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; margin-bottom: 22px; }
+.quarter-tools .quarter-packet,
+.quarter-tools .report-sharing,
+.quarter-tools .invoice-checks { margin: 0; padding: 24px 26px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.quarter-tools h3 { margin: 0 0 8px; font-size: 1.02rem; font-weight: 600; letter-spacing: -0.015em; }
+.quarter-tools .quarter-packet p,
+.report-sharing-intro,
+.check-intro { color: var(--muted); font-size: .86rem; line-height: 1.6; max-width: 65ch; }
+.quarter-tools .quarter-packet small { display: block; margin: 8px 0 18px; }
+.quarter-tools .report-sharing h4 { margin: 22px 0 4px; font-size: .9rem; }
+.quarter-tools .report-sharing-help { font-size: .8rem; line-height: 1.6; }
+.quarter-tools .report-sharing form { margin: 18px 0 10px; }
+.check-summary { margin-top: 14px; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.check-heading h4 { margin: 0; font-size: .95rem; }
+@media (max-width: 1000px) {
+  .quarter-tools-grid { grid-template-columns: 1fr; }
+}
+
+/* Month buttons double as the chart axis: aligned with the bars (x = 76 + i·45 in a 620 viewBox). */
+@media (min-width: 761px) {
+  .chart-months { gap: 0; padding: 0 4.27% 0 8.63%; margin-top: 0; }
+  .chart-months button { padding: 8px 0; font-size: .72rem; color: var(--muted); }
+  .chart-months button[aria-pressed="true"] { color: white; }
+}
+
+/* Login: the client activation path belongs with the other account options. */
+.login-form .login-activate { display: flex; justify-content: center; width: 100%; margin-top: 14px; text-align: center; font-weight: 500; }
+
+/* Editor: explain why the main action is disabled. */
+.footer-hint { font-size: .78rem; font-weight: 500; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; margin-right: 6px; }
+
+@media (max-width: 760px) {
+  /* Bottom navigation: every destination fits, short visible labels, full accessible names. */
+  .sidebar nav,
+  .sidebar.delegated nav { overflow-x: visible; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+  .sidebar nav button { position: relative; min-width: 0; font-size: .66rem; padding: 8px 2px; }
+  .sidebar nav .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sidebar nav .nav-short { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .sidebar nav b { display: block; position: absolute; top: 3px; left: calc(50% + 7px); margin: 0; padding: 1px 5px; border-radius: 9px; font-size: .6rem; line-height: 1.4; background: var(--accent); color: white; }
+
+  /* Breadcrumb repeats the page title on small screens. */
+  .topbar .breadcrumb { display: none; }
+  .topbar { justify-content: flex-start; }
+  .topbar .topbar-actions { flex: 1; }
+  .topbar .period { flex: 0 1 auto; }
+  .topbar:has(.period[hidden]) { height: 0; padding: 0; border: 0; }
+
+  /* Records become two columns: who/when/state and the amount. */
+  .table-scroll:has(.col-date) { margin-right: 0; border-radius: var(--radius); }
+  table .col-date, table .col-kind, table .col-status, table .col-action { display: none; }
+  table:has(.col-date) { white-space: normal; }
+  table:has(.col-date) td:first-child { width: 100%; }
+  table:has(.col-date) td.numeric { white-space: nowrap; vertical-align: top; padding-top: 16px; }
+  .row-meta { display: block; }
+  .row-meta .type, .row-meta .status { font-size: inherit; }
+  .row-meta .status { padding: 1px 6px; }
+
+  .next-step { padding: 18px; margin-bottom: 24px; }
+  .quarter-tools { margin-top: 32px; }
+  .quarter-tools .quarter-packet,
+  .quarter-tools .report-sharing,
+  .quarter-tools .invoice-checks { padding: 18px; }
+  .annual-plot text { font-size: 17px; }
+  .footer-hint { flex-basis: 100%; order: -1; text-align: center; justify-content: center; margin: 0; }
+  .tax-sheet dl .total dd { font-size: 1.2rem; }
+}
+.recent-records { margin-top: 36px; }
+.quarter-tools p, .quarter-tools li { font-size: .86rem; }
+.quarter-tools .check-details > summary { font-size: .88rem; }
+@media (max-width: 760px) {
+  .recent-records { margin-top: 28px; }
+  /* Delete stays available as a compact icon so the save actions keep one row. */
+  .editor-footer .delete-record { flex: 0 0 auto; flex-basis: auto; padding: 10px 13px; }
+  .editor-footer .delete-record .button-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* UX audit 2026-11 · agency area. */
+/* Form actions keep their natural width instead of stretching across grids. */
+.agency-layout form > .button,
+.team-layout form > .button,
+.request-create form > .button { justify-self: start; }
+.agency-layout form, .request-create form { max-width: 640px; }
+.request-thread form { max-width: 760px; }
+
+/* Rarely used options for agency owners stay one click away. */
+.optional-disclosure > summary { cursor: pointer; color: var(--green); font-weight: 600; padding: 4px 0; }
+.optional-disclosure[open] > summary { margin-bottom: 18px; }
+
+/* Search with the icon inside the field, matching the invoice search. */
+.advisor-search { position: relative; }
+.advisor-search > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.advisor-search input { padding-left: 40px; }
+
+/* Secondary client actions: text weight, after the main buttons. */
+.agency-clients .packet-actions { align-items: center; }
+.agency-clients .packet-actions > .text-button { padding: 10px 6px; min-height: 44px; }
+
+/* Dossier: readable spacing and muted quarter summary. */
+.dossier-main > .muted { margin: 8px 0 18px; }
+.dossier-count { margin-bottom: 12px; }
+.dossier-quarter-count { margin: 8px 0 12px; color: #46593d; font-size: .86rem; }
+.dossier-task > div > strong { display: block; }
+
+@media (max-width: 760px) {
+  .advisor-workbench > .advisor-toolbar > .button { flex: 1 1 auto; }
+  .request-thread .section-heading { align-items: flex-start; text-align: left; }
+  .advisor-search { flex-basis: 100%; }
+  .agency-clients .packet-actions > .text-button { flex: 0 0 auto; }
+  .workspace-bar .button { flex: 1 1 auto; }
+}
+@media (max-width: 700px) {
+  /* Contact list alone: the panel ends with the list instead of an empty white block. */
+  .chat-layout:not(.chat-selected) { min-height: 0; background: #e9ede4; }
+}

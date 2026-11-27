@@ -30,9 +30,9 @@ export default function ReportSharing({ api, scopedUrl, year, quarter }) {
   };
   return <section className="report-sharing" aria-labelledby="report-sharing-title">
     <h3 id="report-sharing-title">Informe contable para la gestoría</h3>
-    <p>Resumen, cálculos, ajustes, pagos anotados y fichas con justificantes e historial de revisión. Incluye un anexo desde enero para comprobar el IRPF acumulado.</p>
+    <p className="report-sharing-intro">Resumen, cálculos, ajustes, pagos anotados y fichas con justificantes e historial de revisión. Incluye un anexo desde enero para comprobar el IRPF acumulado.</p>
     <div className="packet-actions">
-      <a className="button" href={scopedUrl(`/api/reports/preview${query}`)} target="_blank" rel="noreferrer">Ver informe / Imprimir</a>
+      <a className="button" href={scopedUrl(`/api/reports/preview${query}`)} target="_blank" rel="noreferrer">Ver informe / Imprimir<span className="sr-only"> (se abre en otra pestaña)</span></a>
     </div>
     <form onSubmit={event => { event.preventDefault(); run(async () => {
       const result = await api('/reports/shares', {method: 'POST', body: JSON.stringify({year, quarter, hours})});

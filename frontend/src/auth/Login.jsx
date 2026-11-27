@@ -138,7 +138,8 @@ export default function Login({ onLogin, online }) {
           <Button
             className="primary"
             disabled={busy || !online}
-            icon={busy ? LoaderCircle : ArrowRight}
+            icon={busy ? LoaderCircle : undefined}
+            iconEnd={busy ? undefined : ArrowRight}
           >
             {busy
               ? registering
@@ -168,7 +169,7 @@ export default function Login({ onLogin, online }) {
               {registering ? "Iniciar sesión" : "Crear una cuenta"}
             </button>
           </div>
-          <button className="text-button" type="button" onClick={() => setActivatingClient(true)}>Activar acceso de cliente</button>
+          <button className="text-button login-activate" type="button" onClick={() => setActivatingClient(true)}>¿Te ha invitado tu gestoría? Activar acceso de cliente</button>
           <p className="login-help">
             {registering
               ? "Tus registros estarán separados de los de otras cuentas. El correo se utiliza para identificar tu acceso; no se envía un mensaje de verificación."

@@ -18,7 +18,7 @@ export function AdvisorWorkbench({ api, onOpen, onManage }) {
   const reviews = data?.reviews.filter(r => matches(r.client_name)) || [];
   return <section className="advisor-workbench" aria-label="Mesa de trabajo">
     <div className="advisor-toolbar">
-      <label className="advisor-search"><Search size={18} /><span className="sr-only">Buscar en la mesa de trabajo</span><input type="search" placeholder="Buscar cliente…" value={search} onChange={e => setSearch(e.target.value)} /></label>
+      <label className="advisor-search"><Search size={18} aria-hidden="true" /><span className="sr-only">Buscar en la mesa de trabajo</span><input type="search" placeholder="Buscar cliente…" value={search} onChange={e => setSearch(e.target.value)} /></label>
       <button className="button" onClick={load} disabled={busy}><RefreshCw size={16} />{busy ? "Actualizando…" : "Actualizar"}</button>
       <button className="button" onClick={onManage}>Administrar cartera</button>
     </div>
@@ -57,14 +57,14 @@ export function ClientDossier({ user, items, unattached, year, quarter, onNaviga
     <div className="dossier-main">
       <h2>Trabajo de revisión</h2>
       <p className="muted">Documentos de todos los periodos. Revisa los datos y el original antes de aprobar.</p>
-      {submitted.length ? <><p><strong>{submitted.length} documento(s) enviado(s) por el cliente</strong></p><button className="button primary" onClick={() => onEdit(submitted[submitted.length - 1])}>Revisar el siguiente <ArrowRight size={16} /></button></> : <p>No hay documentos enviados pendientes de aprobación.</p>}
+      {submitted.length ? <><p className="dossier-count"><strong>{submitted.length === 1 ? "1 documento enviado por el cliente" : `${submitted.length} documentos enviados por el cliente`}</strong></p><button className="button primary" onClick={() => onEdit(submitted[submitted.length - 1])}>Revisar el siguiente <ArrowRight size={16} /></button></> : <p>No hay documentos enviados pendientes de aprobación.</p>}
       <div className="dossier-task"><div><strong>Cola de documentos</strong><span>{pending.length} pendientes · {unattached.length} archivos sin registrar</span></div><button className="button" onClick={() => onNavigate("pending")}>Revisar documentos</button></div>
       {!managed && <div className="dossier-task"><div><strong>Chat con el cliente</strong><span>Mensajes, fotos y notas de voz en una conversación privada.</span></div><button className="button" onClick={() => onNavigate("chat")}>Abrir chat</button></div>}
       <div className="dossier-task"><div><strong>Solicitudes y respuestas</strong><span>{managed ? "Este cliente aún no tiene acceso propio para responder." : "Pide documentación o aclara dudas con el cliente."}</span></div><button className="button" onClick={() => onNavigate("requests")}>Ver solicitudes</button></div>
     </div>
     <aside className="dossier-quarter">
       <h2>Preparar T{quarter} de {year}</h2>
-      <p>{period.filter(i => i.status === "confirmed").length} registros revisados · {period.filter(i => i.status === "draft").length} borradores del trimestre</p>
+      <p className="dossier-quarter-count">{period.filter(i => i.status === "confirmed").length} revisados · {period.filter(i => i.status === "draft").length} borradores en el trimestre</p>
       <button className="text-button" onClick={() => onNavigate("settings")}>Comprobar perfil fiscal <ArrowRight size={16} /></button>
       <button className="text-button" onClick={() => onNavigate("tax")}>Revisar estimaciones y ajustes <ArrowRight size={16} /></button>
       <button className="text-button" onClick={() => onNavigate("invoices")}>Preparar paquete del trimestre <ArrowRight size={16} /></button>
@@ -78,7 +78,7 @@ export function ServiceRequests({ api, delegated, managed, compact = false, onOp
   async function load() { try { setRows(await api("/service-requests")); setError(""); } catch(e) { setError(e.message); } }
   useEffect(() => { load(); }, []);
   async function run(task) { setBusy(true); setError(""); try { await task(); await load(); return true; } catch(e) { setError(e.message); return false; } finally { setBusy(false); } }
-  if (compact) return <>{error && <p className="error" role="alert">{error}</p>}{rows?.some(r => r.status === "open") && <div className="banner"><span>Tu gestoría necesita información: {rows.filter(r => r.status === "open").length} solicitud(es) pendiente(s).</span><button className="button" onClick={onOpen}>Responder a la gestoría</button></div>}</>;
+  if (compact) return <>{error && <p className="error" role="alert">{error}</p>}{rows?.some(r => r.status === "open") && <div className="banner"><span>Tu gestoría necesita información: {rows.filter(r => r.status === "open").length === 1 ? "1 solicitud pendiente" : `${rows.filter(r => r.status === "open").length} solicitudes pendientes`}.</span><button className="button" onClick={onOpen}>Responder a la gestoría</button></div>}</>;
   return <section className="service-requests" aria-label="Solicitudes y respuestas">
     <div className="section-heading"><h2>{delegated ? "Seguimiento con el cliente" : "Solicitudes de tu gestoría"}</h2><button className="button" disabled={busy} onClick={() => run(load)}>Actualizar</button></div>
     <p className="muted">Este historial es compartido con el cliente y sus gestores autorizados. Las solicitudes se consultan aquí, sin envío de correo.</p>

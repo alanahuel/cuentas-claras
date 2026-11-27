@@ -14,10 +14,10 @@ test("desktop and mobile screenshots, private registry and offline draft", async
   page,
   context,
 }) => {
-  // Match the synthetic September fixtures independently of the execution date.
-  await page.clock.setFixedTime(new Date("2026-09-25T12:00:00Z"));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // The seed data is dated September 2026: open the app in that quarter.
+  await page.clock.setFixedTime(new Date("2026-09-25T10:00:00"));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page, "demo");
   await expect(
@@ -85,12 +85,12 @@ test("desktop and mobile screenshots, private registry and offline draft", async
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
   await expect(
-    page.getByText("1 borrador(es) guardados en este dispositivo."),
+    page.getByText("1 borrador guardado en este dispositivo."),
   ).toBeVisible();
   await context.setOffline(false);
   await page.getByRole("button", { name: "Sincronizar", exact: true }).click();
   await expect(
-    page.getByText("1 borrador(es) guardados en este dispositivo."),
+    page.getByText("1 borrador guardado en este dispositivo."),
   ).toHaveCount(0);
   await page
     .getByRole("button", { name: "Facturas y gastos", exact: true })

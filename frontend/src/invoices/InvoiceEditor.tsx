@@ -367,7 +367,9 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
           <p>
             {form.document_id
               ? "Comprueba el original y completa los datos."
-              : "Sube tu factura o introduce los datos manualmente."}
+              : initial.id
+                ? "Comprueba los datos. Puedes adjuntar el original si lo tienes."
+                : "Sube tu factura o introduce los datos manualmente."}
           </p>
         </div>
         <button
@@ -842,15 +844,20 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
           {initial.id && (
             <Button
               type="button"
-              className="danger"
+              className="danger delete-record"
               disabled={busy}
               icon={Trash2}
               onClick={remove}
             >
-              {initial.status === "draft" ? "Eliminar borrador" : initial.kind === "expense" ? "Eliminar gasto" : "Eliminar factura"}
+              <span className="button-label">{initial.status === "draft" ? "Eliminar borrador" : initial.kind === "expense" ? "Eliminar gasto" : "Eliminar factura"}</span>
             </Button>
           )}
           <span className="spacer" />
+          {!sendToAgency && !checked && policy && navigator.onLine && (
+            <button type="button" className="footer-hint text-button" onClick={() => { const box = dialog.current?.querySelector<HTMLInputElement>(".review-check input"); box?.scrollIntoView({ block: "center" }); box?.focus(); }}>
+              Marca «He comprobado el original» para registrar
+            </button>
+          )}
           <Button type="button" disabled={busy} onClick={() => save("draft")}>
             Guardar borrador
           </Button>
