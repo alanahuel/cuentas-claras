@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "../../lib/api";
 import { money, decimal, cents } from "../../lib/format";
-import { Button, Field, ErrorBox } from "../../components/ui";
+import { Button, Field, ErrorBox } from "../../components/legacy";
 
 export default function Tax({ summary: s, user, year, quarter, reload, onSettings }) {
   const asText = (values) =>

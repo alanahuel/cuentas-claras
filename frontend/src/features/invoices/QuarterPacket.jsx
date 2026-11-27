@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Printer, Download } from "lucide-react";
-import { Button, ErrorBox } from "../../components/ui";
+import { Button, ErrorBox } from "../../components/legacy";
 
 export default function QuarterPacket({ year, quarter }) {
   const [busy, setBusy] = useState(false),

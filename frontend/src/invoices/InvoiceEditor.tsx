@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, Upload, FileText, LoaderCircle, X, Plus, Trash2, Check } from "lucide-react";
 import { api, errorMessage } from "../lib/api";
 import { money, decimal, cents, centsOrZero, percentage, today } from "../lib/format";
-import { Button, Field, ErrorBox } from "../components/ui";
+import { Button, Field, ErrorBox } from "../components/legacy";
 import { saveDraft } from "../offline";
 import { documentFieldLabels, documentSuggestions, mergeDocumentSuggestions, suggestionKeys, suggestionEntries } from "./documentAutofill";
 import { parseExtraction, type EditorInitial, type EditorUser, type InvoiceForm, type FormLine, type ExtractionResult, type ReviewEntry, type InvoiceTemplate, type InvoiceStatus, type Invoice } from "./types";
@@ -333,7 +333,7 @@ export default function InvoiceEditor({ initial, user, onClose, onSave }: Props)
   return (
     <dialog
       ref={dialog}
-      className="editor"
+      className="editor legacy"
       onCancel={(e) => {
         e.preventDefault();
         close();

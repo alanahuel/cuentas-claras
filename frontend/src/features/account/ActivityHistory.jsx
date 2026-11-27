@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { api } from "../../lib/api";
-import { Button, ErrorBox } from "../../components/ui";
+import { Button, ErrorBox } from "../../components/legacy";
 
 const activityLabels = {
   login: "Inicio de sesión",

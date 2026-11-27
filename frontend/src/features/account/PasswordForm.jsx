@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { api } from "../../lib/api";
-import { Button, Field, ErrorBox } from "../../components/ui";
+import { Button, Field, ErrorBox } from "../../components/legacy";
 
 export default function PasswordForm() {
   const [current, setCurrent] = useState(""),

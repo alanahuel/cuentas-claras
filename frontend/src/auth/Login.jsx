@@ -1,7 +1,7 @@
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { api } from "../lib/api";
-import { Button, Field, ErrorBox } from "../components/ui";
+import { Button, Field, ErrorBox } from "../components/legacy";
 export default function Login({ onLogin, online }) {
   const [registering, setRegistering] = useState(
       new URLSearchParams(window.location.search).get("registro") === "1",
@@ -38,7 +38,7 @@ export default function Login({ onLogin, online }) {
     }
   };
   return (
-    <main className="login">
+    <main className="login legacy">
       <section className="login-story">
         <div className="brand">
           <img src="/icon.svg" alt="" />

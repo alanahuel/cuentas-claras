@@ -1,0 +1,127 @@
+/* Layer order: Tailwind preflight, then the legacy stylesheet (screens not yet
+   rebuilt), then components and utilities so new classes always win. */
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./styles.css" layer(legacy);
+
+@custom-variant dark (&:is(.dark *));
+
+/* Brand tokens. Light theme only: the product has no dark mode yet. */
+:root {
+  --radius: 0.75rem;
+  --background: #f4f3ed;
+  --foreground: #202b28;
+  --card: #ffffff;
+  --card-foreground: #202b28;
+  --popover: #ffffff;
+  --popover-foreground: #202b28;
+  --primary: #284c40;
+  --primary-foreground: #ffffff;
+  --secondary: #e9ede4;
+  --secondary-foreground: #202b28;
+  --muted: #e9ede4;
+  --muted-foreground: #59645e;
+  --accent: #e7efe3;
+  --accent-foreground: #17251f;
+  --destructive: #a34b31;
+  --border: #d9ded7;
+  --input: #c9d0c8;
+  --ring: #284c40;
+  /* Domain colours */
+  --income: #2f5b44;
+  --expense: #a34b31;
+  --warning: #845017;
+  --warning-soft: #f6ebd7;
+  --success-soft: #e3eadf;
+  --chart-1: #284c40;
+  --chart-2: #b8643f;
+  --chart-3: #8aa58f;
+  --chart-4: #d9ded7;
+  --chart-5: #59645e;
+  --sidebar: #e9ede4;
+  --sidebar-foreground: #202b28;
+  --sidebar-primary: #284c40;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dde5d7;
+  --sidebar-accent-foreground: #17251f;
+  --sidebar-border: #d9ded7;
+  --sidebar-ring: #284c40;
+}
+
+@theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success-soft: var(--success-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* 16px minimum so iOS Safari does not zoom into focused fields. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Scroll lock for native dialogs (see components/app/Sheet.tsx). */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

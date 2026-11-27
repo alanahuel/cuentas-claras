@@ -10,7 +10,7 @@ test('session restores after reload, failed logout preserves access, and expiry 
   await expect(page.getByRole('heading',{name:'Tu trimestre, en orden.'})).toBeVisible();
   await page.route('**/api/logout', route => route.fulfill({status:503, json:{detail:'Synthetic outage'}}));
   await page.getByRole('button',{name:'Opciones de mi cuenta'}).click();
-  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
+  await page.getByRole('menuitem',{name:'Cerrar sesión',exact:true}).click();
   await expect(page.getByText('Synthetic outage')).toBeVisible();
   await expect(page.getByRole('heading',{name:'Tu trimestre, en orden.'})).toBeVisible();
   await page.route('**/api/templates', route => route.fulfill({status:401,json:{detail:'Session expired'}}));

@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, Files, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { ChartNoAxesCombined, Files, LayoutDashboard, UserRound, type LucideIcon } from "lucide-react";
 import type { Period } from "../lib/period";
 
 export interface ScreenInfo {
@@ -9,7 +9,8 @@ export interface ScreenInfo {
   periodic: boolean;
   /** Primary action to add a document from this screen. */
   canAdd: boolean;
-  nav?: { label: string; short: string; icon: LucideIcon };
+  /** `mobileOnly` entries live in the bottom bar; on desktop the account menu covers them. */
+  nav?: { label: string; short: string; icon: LucideIcon; mobileOnly?: boolean };
 }
 
 export const screens: ScreenInfo[] = [
@@ -35,6 +36,7 @@ export const screens: ScreenInfo[] = [
   {
     path: "/cuenta", title: "Editar perfil", periodic: false, canAdd: false,
     subtitle: () => "Tu perfil fiscal, la contraseña y el borrado de la cuenta.",
+    nav: { label: "Cuenta", short: "Cuenta", icon: UserRound, mobileOnly: true },
   },
   {
     path: "/cuenta/informacion", title: "Información de tu cuenta", periodic: false, canAdd: false,

@@ -1,7 +1,7 @@
 import React from "react";
 import { Plus, FileText, ChevronRight } from "lucide-react";
 import { money } from "../../lib/format";
-import { Button } from "../../components/ui";
+import { Button } from "../../components/legacy";
 
 export default function InvoiceTable({ items, onEdit, onNew }) {
   if (!items.length)

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { setPeriod } from './helpers.js';
 
 test('delete confirmed income and expense with confirmation and updated totals', async ({ page, baseURL }) => {
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
@@ -9,7 +10,7 @@ test('delete confirmed income and expense with confirmation and updated totals',
     const response=await page.request.post('/api/invoices',{headers,data:{kind,status:'confirmed',date:'2026-09-10',number:`DELETE-${kind}`,party:`Example ${kind}`,nif:'B12345678',lines:[{base:kind==='income'?10000:5000,vat_rate:21}],request_id:`delete-test-${kind}`}});
     expect(response.ok()).toBeTruthy();
   }
-  await page.goto('/');await page.getByLabel('Ejercicio',{exact:true}).fill('2026');await page.getByLabel('Trimestre',{exact:true}).selectOption('3');
+  await page.goto('/');await setPeriod(page, { year: 2026, quarter: 3 });
   await page.getByRole('link',{name:'Facturas y gastos',exact:true}).click();
   for (const [kind,label,width] of [['income','Eliminar factura',1440],['expense','Eliminar gasto',390]]) {
     await page.setViewportSize({width,height:900});

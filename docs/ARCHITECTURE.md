@@ -13,6 +13,8 @@ The frontend is organized by responsibility:
 - `auth/useSession.ts` owns restoration, the signed-in user, sign-in, sign-out and expiry. A generation counter prevents a stale restoration response from overwriting a newer session.
 - `invoices/InvoiceEditor.tsx` owns the invoice form, original preview, extraction, manual review and submission.
 
+Styling uses Tailwind CSS v4 and shadcn/ui; see [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) for tokens, components, the CSP rule for dialogs and how the previous stylesheet coexists until every screen is rebuilt.
+
 Lint runs with oxlint (`pnpm run lint`, also part of `pnpm run build`); it covers the remaining `.jsx` files that TypeScript does not check, including undefined components. Older screens in `features/` are still JavaScript until they are rebuilt.
 
 ## A complete typed workflow

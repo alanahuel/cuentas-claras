@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Button } from "../../components/ui";
+import { Button } from "../../components/legacy";
 
 export default function InstallApp() {
   const [prompt, setPrompt] = useState(window.cuentasInstallPrompt || null);

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { setPeriod } from './helpers.js';
 import { readFileSync } from 'node:fs';
 
 test('switch regime with records and check originals across quarters', async ({ page, baseURL }) => {
@@ -18,16 +19,15 @@ test('switch regime with records and check originals across quarters', async ({ 
     expect(response.ok()).toBeTruthy(); items.push(await response.json());
   }
   await page.goto('/');
-  await page.getByLabel('Ejercicio', { exact: true }).fill('2026');
-  await page.getByLabel('Trimestre', { exact: true }).selectOption('3');
-  await expect(page.locator('.tax-preview .tax-number')).toContainText('328,00');
+  await setPeriod(page, { year: 2026, quarter: 3 });
+  await expect(page.getByTestId('reserve-amount')).toContainText('328,00');
   await page.getByRole('button', { name: 'Opciones de mi cuenta', exact: true }).click();
-  await page.getByRole('button', { name: 'Editar perfil', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Editar perfil', exact: true }).click();
   await page.getByRole('combobox', { name: 'Régimen de IRPF', exact: true }).selectOption('direct_simplified');
   await page.getByRole('button', { name: 'Guardar perfil', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Perfil actualizado');
   await page.getByRole('link', { name: 'Vista general', exact: true }).click();
-  await expect(page.locator('.tax-preview .tax-number')).toContainText('320,00');
+  await expect(page.getByTestId('reserve-amount')).toContainText('320,00');
   const called = [], cached = {};
   await page.route('**/api/invoice-checks', route => route.fulfill({ json: Object.values(cached) }));
   await page.route('**/api/invoices/*/check*', async route => {

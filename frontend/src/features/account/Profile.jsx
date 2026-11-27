@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { api } from "../../lib/api";
 import { decimal, cents } from "../../lib/format";
-import { Button, Field, ErrorBox } from "../../components/ui";
+import { Button, Field, ErrorBox } from "../../components/legacy";
 import FiscalHelp, { FiscalReadiness } from "../tax/FiscalHelp";
 
 export default function Profile({ user, onSave }) {

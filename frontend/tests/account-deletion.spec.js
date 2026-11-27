@@ -12,7 +12,7 @@ test('visible signup and protected account deletion', async ({page}) => {
  await page.getByLabel('Repite la contraseña',{exact:true}).fill('registration-local-test');
  await page.getByRole('button',{name:'Crear cuenta',exact:true}).click();
  await page.getByRole('button',{name:'Opciones de mi cuenta',exact:true}).click();
- await page.getByRole('button',{name:'Editar perfil',exact:true}).click();
+ await page.getByRole('menuitem',{name:'Editar perfil',exact:true}).click();
  await page.getByRole('button',{name:'Eliminar mi cuenta',exact:true}).click();
  await expect(page.getByRole('button',{name:'Eliminar cuenta definitivamente',exact:true})).toBeDisabled();
  await page.getByLabel('Contraseña para eliminar la cuenta',{exact:true}).fill('wrong-password');

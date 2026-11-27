@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { setPeriod } from './helpers.js';
 
 test('dated report, print, temporary sharing and revocation', async ({ page, browser }) => {
   const errors = [];
@@ -10,8 +11,7 @@ test('dated report, print, temporary sharing and revocation', async ({ page, bro
   await page.getByLabel('Repite la contraseña', { exact: true }).fill('registration-local-test');
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
   await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
-  await page.getByLabel('Ejercicio', { exact: true }).fill('2026');
-  await page.getByLabel('Trimestre', { exact: true }).selectOption('2');
+  await setPeriod(page, { year: 2026, quarter: 2 });
   const auth = await page.request.get('/api/me');
   const csrf = (await auth.json()).csrf;
   const saved = await page.request.post('/api/invoices', { headers: {Origin: new URL(page.url()).origin, 'X-CSRF-Token': csrf}, data: {
@@ -22,7 +22,7 @@ test('dated report, print, temporary sharing and revocation', async ({ page, bro
   expect(saved.ok()).toBeTruthy();
   await page.reload();
   await page.getByRole('link', { name: 'Facturas y gastos', exact: true }).click();
-  await page.getByLabel('Trimestre', { exact: true }).selectOption('2');
+  await setPeriod(page, { quarter: 2 });
   await expect(page.getByRole('heading', {name: 'Informe contable para tu gestor'})).toBeVisible();
   const previewPromise = page.waitForEvent('popup');
   await page.getByRole('link', {name: 'Ver informe / Imprimir'}).click();
@@ -56,10 +56,10 @@ test('dated report, print, temporary sharing and revocation', async ({ page, bro
   await expect(report.locator('.toolbar')).toBeHidden();
   await expect(report.getByRole('heading', {name: 'Registros y justificantes', exact: true})).toBeVisible();
   await report.pdf({path: '../.impeccable/review/informe-demo.pdf', format: 'A4'});
-  await page.getByLabel('Trimestre', {exact: true}).selectOption('3');
+  await setPeriod(page, { quarter: 3 });
   await expect(page.getByLabel('Enlace para compartir')).toHaveCount(0);
   await expect(page.getByText('No hay enlaces activos.')).toBeVisible();
-  await page.getByLabel('Trimestre', {exact: true}).selectOption('2');
+  await setPeriod(page, { quarter: 2 });
   await expect(page.getByRole('button', {name: /^Revocar enlace creado/})).toBeVisible();
   await page.getByRole('button', {name: /^Revocar enlace creado/}).click();
   await expect(page.getByText('No hay enlaces activos.')).toBeVisible();

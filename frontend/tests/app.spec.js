@@ -48,7 +48,7 @@ test("desktop and mobile screenshots, private registry and offline draft", async
     fullPage: true,
   });
   await page.getByRole("button", { name: "Opciones de mi cuenta" }).click();
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
   await login(page, "test");
   await expect(
     page.getByText("Estudio de ejemplo", { exact: true }),

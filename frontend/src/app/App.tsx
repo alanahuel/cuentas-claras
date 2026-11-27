@@ -1,3 +1,4 @@
+import type React from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { LoaderCircle } from "lucide-react";
 import Login from "../auth/Login";
@@ -11,6 +12,11 @@ import PendingPage from "../pages/PendingPage";
 import TaxPage from "../pages/TaxPage";
 import AccountPage from "../pages/AccountPage";
 import InformationPage from "../pages/InformationPage";
+
+/** Screens not yet rebuilt keep the previous stylesheet, scoped to this wrapper. */
+function Legacy({ children }: { children: React.ReactNode }) {
+  return <div className="legacy flex flex-col gap-6">{children}</div>;
+}
 
 export default function App() {
   const { user, setUser, loading, signIn, signOut, endSession } = useSession({});
@@ -30,11 +36,11 @@ export default function App() {
       <Routes>
         <Route element={<AppShell onLogout={logout} />}>
           <Route index element={<HomePage />} />
-          <Route path={paths.invoices} element={<InvoicesPage />} />
-          <Route path={paths.pending} element={<PendingPage />} />
-          <Route path={paths.tax} element={<TaxPage />} />
-          <Route path={paths.account} element={<AccountPage />} />
-          <Route path={paths.information} element={<InformationPage />} />
+          <Route path={paths.invoices} element={<Legacy><InvoicesPage /></Legacy>} />
+          <Route path={paths.pending} element={<Legacy><PendingPage /></Legacy>} />
+          <Route path={paths.tax} element={<Legacy><TaxPage /></Legacy>} />
+          <Route path={paths.account} element={<Legacy><AccountPage /></Legacy>} />
+          <Route path={paths.information} element={<Legacy><InformationPage /></Legacy>} />
           <Route path="*" element={<Navigate to={paths.home} replace />} />
         </Route>
       </Routes>

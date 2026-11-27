@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Field, ErrorBox } from "../../components/ui";
+import { Button, Field, ErrorBox } from "../../components/legacy";
 
 export default function DeleteAccountForm({ onDelete }) {
   const [expanded, setExpanded] = useState(false),
